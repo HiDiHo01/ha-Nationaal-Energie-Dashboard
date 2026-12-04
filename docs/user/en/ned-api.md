@@ -86,8 +86,7 @@ async def main(api_key: str) -> int:
 
     for reading in readings:
         print(
-            f"{reading.valid_from.isoformat()} | "
-            f"{reading.capacity_kw / 1000:,.2f} MW"
+            f"{reading.valid_from.isoformat()} | {reading.capacity_kw / 1000:,.2f} MW"
         )
     print(f"Retrieved {len(readings)} intervals.")
     return 0
