@@ -8,7 +8,13 @@ Krijg inzicht en maak bewuste keuzes met historische, actuele en voorspellende e
 
 Dit project ontwikkelt een custom integratie voor [Home Assistant](https://www.home-assistant.io/) op basis van de API van het [Nationaal Energie Dashboard (NED)](https://ned.nl/). Het doel is Nederlandse energiedata beschikbaar te maken voor sensoren, dashboards en automatiseringen in Home Assistant.
 
-> **Ontwikkelstatus:** fase 1 is gedeeltelijk gestart met de contractonafhankelijke packagebasis. BL-003 blijft open voor contractafhankelijke functionaliteit. Op main is nog geen installeerbare integratie beschikbaar. Een beperkte lokale alpha met vijf nationale vermogenssensoren is in ontwikkeling in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39); geen publieke release.
+> **Ontwikkelstatus:** fase 1 is gedeeltelijk gestart met de contractonafhankelijke packagebasis. BL-003 blijft open voor contractafhankelijke functionaliteit. De beperkte lokale alpha is offline getest; er is nog geen publieke installeerbare release beschikbaar.
+
+De ontwikkelbranch bevat een beperkte lokale alpha (0.1.0a1): echte sleutelvalidatie, een zelfstandige UTC-kwartierparser en vijf nationale vermogenssensoren. Alleen de lokale, exact bijbehorende wheel is toegestaan voor de proefinstallatie; geen HACS-installatie of publieke release. CO₂, forecast en het geschatte hernieuwbare aandeel blijven gereserveerd totdat de contractvoorwaarden zijn vervuld. Alle vier workflows op 93095c8 zijn geslaagd; lokale wheelverificatie en functionele eigenaarstest blijven vereist; BL-003 en algemene fasepoorten blijven open.
+
+Reviewherstel R39-01–08: status-first foutafhandeling, Retry-After, budget per HTTP-poging, afzonderlijke datasetbeschikbaarheid en ontvangsttijd. Gebruik de gecontroleerde lokale launcher voor de aparte testomgeving. De native lifecycle-, wheelpreflight- en minimale Core-procesproeven zijn geslaagd op 93095c8. Geen nieuwe live probes of release.
+
+R39-09–12 en CodeRabbit: periodieke polling uitsluitend voor actieve entity-contexten (eerste refresh alle vijf), halfopen 30-minutenvenster, geen herstelmelding zonder vers gesloten kwartier; alle actieve datasets zonder bruikbare waarde geven een updatefout en bij setup een native retry. HTTP asctime-date wordt als UTC verwerkt volgens RFC 9110 §5.6.7. De launcherproef op 93095c8 is geslaagd met een tijdelijke venv en minimale localhost-HTTP-configuratie, zonder NED-entry of sleutel; volledige default_config, browser en eigenaarstest blijven open.
 
 ## Dashboardconcept
 
@@ -34,7 +40,7 @@ Afhankelijk van de dataset zijn intervallen van 10 minuten, 15 minuten, een uur,
 
 ## Beoogde functionaliteit
 
-De eerste acht prioritaire nationale sensoren zijn CO₂-intensiteit, CO₂-intensiteit voorspelling, aandeel hernieuwbare elektriciteitsproductie, zon, wind op land, wind op zee, totaal elektriciteitsverbruik en totale elektriciteitsproductie. Dit is geplande functionaliteit. Het hernieuwbare aandeel wordt een herkenbaar gelabelde schatting op basis van zon, wind, bijstook van biomassa en 53% van de afvalelektriciteit (voorlopige CBS-jaarfactor 2025); overige gemengde bronnen zijn niet inbegrepen. De zes gebruikte datasets moeten eerst contractueel en gezamenlijk worden gevalideerd; BL-003 blijft open.
+De eerste acht prioritaire nationale sensoren zijn CO₂-intensiteit, CO₂-intensiteit voorspelling, aandeel hernieuwbare elektriciteitsproductie, zon, wind op land, wind op zee, totaal elektriciteitsverbruik en totale elektriciteitsproductie. De vijf vermogenssensoren zijn in de alpha geïmplementeerd; CO₂, forecast en hernieuwbaar aandeel blijven gepland. Het hernieuwbare aandeel wordt een herkenbaar gelabelde schatting op basis van zon, wind, bijstook van biomassa en 53% van de afvalelektriciteit (voorlopige CBS-jaarfactor 2025); overige gemengde bronnen zijn niet inbegrepen. De zes gebruikte datasets moeten eerst contractueel en gezamenlijk worden gevalideerd; BL-003 blijft open.
 
 - Configuratie via de Home Assistant-gebruikersinterface.
 - Selecteerbare energiegegevens en sensoren.
@@ -44,6 +50,8 @@ De eerste acht prioritaire nationale sensoren zijn CO₂-intensiteit, CO₂-inte
 - Opname in de algemene Home Assistant Marketplace-catalogus.
 
 ## API-sleutel
+
+Drie handmatig gerapporteerde authenticatieproeven bevestigen voor dezelfde nationale zonnequery HTTP 200 (geldige key), 401 (ontbrekend) en 403 (ongeldig). De verondersteld beperkte key krijgt toegang; rechtensemantiek blijft open. De alphaclient en Config Flow onderscheiden 401 van 403 zonder foutpayloads te loggen; de lokale eigenaarstest vereist geslaagde CI en de exacte wheel.
 
 Voor toegang tot de NED API is een persoonlijke API-sleutel vereist.
 
@@ -55,6 +63,10 @@ Voor toegang tot de NED API is een persoonlijke API-sleutel vereist.
 Het beoogde API-basisadres is `https://api.ned.nl/v1`. Deel API-sleutels nooit via GitHub-issues, commits of diagnostische gegevens.
 
 ## Installatie en configuratie
+
+[Lokale alpha-test (uitsluitend aparte Core-testomgeving)](docs/user/nl/alpha-test.md).
+
+Gebruik buiten Home Assistant de [zelfstandige Python-packagehandleiding](docs/user/nl/ned-api.md): lokale wheel, offline importcontrole en begrensd voorbeeld. Geen PyPI-release.
 
 **Minimale Home Assistant Core-versie: 2026.11.3.** Per nieuwe integratierelease wordt de nieuwste stabiele Core-release als minimum gehanteerd. Oudere Core-versies en prereleases hoeven niet ondersteund te worden. De actuele baseline is een ontwikkeldoel, nog geen geteste compatibiliteitsclaim.
 
@@ -87,7 +99,8 @@ Zie de [uitvoeringsroute in het integratieplan](docs/INTEGRATION_PLAN.md#0-uitvo
 - [ ] Sensoren en voorspellingen beschikbaar maken.
 - [ ] Nederlandse en Engelse integratievertalingen, diagnostiek en foutafhandeling toevoegen.
 - [x] Ontwikkeltooling, pre-commit en basis-CI inrichten.
-- [ ] Inhoudelijke integratietests en volledige kwaliteitsvalidatie afronden.
+- [x] Offline alpha-lifecycle, wheelpreflight en minimale Core-procesproef op 93095c8.
+- [ ] Functionele lokale eigenaarstest en volledige kwaliteitsvalidatie afronden.
 - [x] Marketplace-toelatingsvoorwaarden en runtime-distributiestrategie bevestigen (fase 0; daadwerkelijke catalogustoelating en installatie blijven open).
 - [ ] Marketplace-compatibiliteit, metadata, branding en installatie-/updatetests realiseren.
 - [ ] HACS- en Hassfest-validatie en Platinum-criteria aantoonbaar afronden.

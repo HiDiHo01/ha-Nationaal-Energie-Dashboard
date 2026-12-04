@@ -8,7 +8,13 @@ Gain insight into energy data and make informed choices using historical, curren
 
 This project develops a custom integration for [Home Assistant](https://www.home-assistant.io/) using the [Nationaal Energie Dashboard (NED)](https://ned.nl/) API. The goal is to make Dutch energy data available to Home Assistant sensors, dashboards and automations.
 
-> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. No installable integration is available on main. A limited local alpha with five national power sensors is under development in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39); no public release.
+> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. The limited local alpha has been tested offline; no public installable release is available yet.
+
+The development branch contains a limited local alpha (0.1.0a1): real credential validation, an independent UTC quarter-hour parser and five national power sensors. Use only the exact matching locally built wheel for the test installation; no HACS installation or public release. CO₂, forecast and the estimated renewable share remain reserved until their contract conditions are met. All four workflows passed on 93095c8; local wheel verification and functional owner testing remain required; BL-003 and the general phase gates remain open.
+
+Review remediation R39-01–08: status-first error handling, Retry-After, per-attempt budget, independent dataset availability and receipt timestamp. Use the controlled local launcher for the separate test environment. Native lifecycle, wheel preflight and minimal Core process checks passed on 93095c8. No new live probes or release.
+
+R39-09–12 and CodeRabbit: periodic polling only for active entity contexts (first refresh all five), half-open 30-minute freshness window, no recovery message without a fresh closed quarter; all active datasets lacking usable readings fail the update and trigger native setup retry. HTTP asctime-date is interpreted as UTC per RFC 9110 section 5.6.7. The launcher probe passed on 93095c8 with a temporary venv and minimal localhost HTTP configuration, no NED entry or key; full default_config, browser and owner testing remain open.
 
 ## Dashboard concept
 
@@ -34,7 +40,7 @@ Depending on the dataset, available intervals include 10 minutes, 15 minutes, on
 
 ## Planned functionality
 
-The first eight priority national sensors are CO₂ intensity, forecast CO₂ intensity, renewable electricity generation share, solar, onshore wind, offshore wind, total electricity consumption and total electricity generation. These are planned features. Renewable share will be explicitly labelled as an estimate based on solar, wind, biomass cofiring and 53% of waste electricity (provisional 2025 CBS annual factor); other mixed sources are excluded. The six input datasets require contract and combined validation first; BL-003 remains open.
+The first eight priority national sensors are CO₂ intensity, forecast CO₂ intensity, renewable electricity generation share, solar, onshore wind, offshore wind, total electricity consumption and total electricity generation. The five power sensors are implemented in the alpha; CO₂, forecasts and renewable share remain planned. Renewable share will be explicitly labelled as an estimate based on solar, wind, biomass cofiring and 53% of waste electricity (provisional 2025 CBS annual factor); other mixed sources are excluded. The six input datasets require contract and combined validation first; BL-003 remains open.
 
 - Configuration through the Home Assistant user interface.
 - Selectable energy datasets and sensors.
@@ -44,6 +50,8 @@ The first eight priority national sensors are CO₂ intensity, forecast CO₂ in
 - Listing in the general Home Assistant Marketplace catalog.
 
 ## API key
+
+Three manually reported authentication observations reproduce HTTP 200 (valid key), 401 (missing) and 403 (invalid) for the same national solar query. The presumed limited key receives access; permission semantics remain open. The alpha client and Config Flow distinguish 401 from 403 without logging error payloads; local owner testing requires successful CI and the exact wheel.
 
 Access to the NED API requires a personal API key.
 
@@ -55,6 +63,10 @@ Access to the NED API requires a personal API key.
 The intended API base URL is https://api.ned.nl/v1. Never disclose API keys in GitHub issues, commits or diagnostic information.
 
 ## Installation and configuration
+
+[Local alpha test (separate Core test environment only)](docs/user/en/alpha-test.md).
+
+For use outside Home Assistant, see the [standalone Python package guide](docs/user/en/ned-api.md): local wheel, offline import check and bounded example. No PyPI release.
 
 **Minimum Home Assistant Core version: 2026.11.3.** Each new integration release targets the latest stable Core release as its minimum. Older releases and prereleases need not be supported. The current baseline is a development target, not a tested runtime compatibility claim.
 
@@ -87,7 +99,8 @@ See the [implementation roadmap in the integration plan](docs/INTEGRATION_PLAN.m
 - [ ] Provide sensors and forecasts.
 - [ ] Add Dutch and English integration translations, diagnostics and error handling.
 - [x] Establish development tooling, pre-commit and baseline CI.
-- [ ] Complete substantive integration tests and full quality validation.
+- [x] Offline alpha lifecycle, wheel preflight and minimal Core process checks on 93095c8.
+- [ ] Complete functional local owner testing and full quality validation.
 - [x] Confirm Marketplace admission requirements and runtime distribution strategy (phase 0; actual catalog admission and installation remain pending).
 - [ ] Implement Marketplace compatibility, metadata, branding and installation/update tests.
 - [ ] Demonstrate successful HACS and Hassfest validation and applicable Platinum criteria.
