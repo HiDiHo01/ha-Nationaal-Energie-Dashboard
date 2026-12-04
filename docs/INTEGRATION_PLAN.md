@@ -3,8 +3,8 @@
 | Eigenschap | Waarde |
 | --- | --- |
 | Ontwerpversie | 1.0.0 |
-| Documentdatum | 24 november 2026 |
-| Status | Voorgesteld technisch ontwerp; niet geïmplementeerd |
+| Documentdatum | 4 december 2026 |
+| Status | Ontwerp met gedeeltelijk geïmplementeerde API-basis op main en geteste, nog niet gemergede lokale alpha in PR #39; volledige faseacceptatie open |
 | Repository | [HiDiHo01/ha-Nationaal-Energie-Dashboard](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard) |
 | Doelarchitectuur | Home Assistant Custom Integration |
 | Kwaliteitsdoel | Platinum |
@@ -12,7 +12,86 @@
 | Minimale Home Assistant Core-versie | 2026.11.3 (stable, 24 november 2026) |
 | Distributie | Home Assistant Marketplace (algemene catalogus) |
 
-> Dit document legt het integratieplan vast. Ontwerpkeuzes zijn voorstellen, geen gerealiseerde functionaliteit. API-waarden zijn werkhypothesen totdat de actuele OpenAPI-specificatie, datacatalogus en geauthenticeerde contracttests deze bevestigen. De toepasselijke AGENTS.md en AI_POLICY.md zijn leidend zodra deze bestaan.
+> Dit document is de canonieke technische routekaart. Onderscheid ontwerp, leveranciersbevestiging, openbare documentatie, begrensde live-observaties, synthetische tests en gemergede implementatie. De toepasselijke AGENTS.md en AI_POLICY.md zijn leidend. De onderstaande momentopname verruimt geen bestaande fasepoort, lokale proefscope of toestemming.
+
+## 0. Uitvoeringsroute vanaf 4 december 2026
+
+### 0.1 Uitgangspositie en bronstatus
+
+| Onderdeel | Aantoonbare stand | Gevolg |
+| --- | --- | --- |
+| main (0527b3a) | Zelfstandige generieke async HTTPS-library, offline tests en distributieproef; geen installeerbare integratie op main | Fase 0/1 gedeeltelijk gereed |
+| [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39) op 93095c8 | Afgebakende lokale alpha 0.1.0a1: vijf nationale vermogenssensoren, config flow, reauth/reconfigure, native coordinator-lifecycle en lokale wheel/launcher | Niet gemerged; geen publieke release of volledige faseacceptatie |
+| [Baseline CI #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010) | Geslaagd op 93095c8, inclusief pre-commit, offline tests, wheelbouw, native requirements en dependency-audit; Hassfest, Python-next en Pages-workflow eveneens geslaagd | Herbeoordeel de resterende reviewthreads tegen de exacte log en commit; eigenaarstest en gecombineerde CI na integratie blijven vereist |
+| [PR #46](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/46) op fcd3fa5 (vóór deze planwijziging) | Schriftelijke NED-bevestiging en documentatieonderzoek; [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/47262823909), Python-next en Pages geslaagd | Nog niet gemerged; bewijs niet extrapoleren naar nieuwe commits |
+| BL-003 | Eenheden emission/ emissionfactor en UTC voor ValidFrom/ValidTo bevestigd; overige contractvragen open | Volg toepasselijke contract- en fasepoorten |
+
+De vastgelegde alpha-baseline is Core 2026.11.3 / Python 3.14.10; dit is geen nieuwe releasepin. Controleer vóór een volgende release de dan actuele stable volgens §1.2/1.3. De [officiële HA-referenties voor data-updates](https://contributors.home-assistant.io/core/integrations/fetching-data/), [config entries](https://contributors.home-assistant.io/core/integrations/config-entries/), [sensoren](https://contributors.home-assistant.io/core/entities/sensor/) en [Quality Scale](https://contributors.home-assistant.io/core/quality-scale/) zijn op 4 december geraadpleegd; valideer bij concrete wijzigingen ook de gepinde Core-tag.
+
+### 0.2 Architectuur en gegevensstroom
+
+```text
+NED REST v1 /utilizations (HTTPS, X-AUTH-TOKEN)
+    -> ned_api: budget -> transport -> status -> parsing/validatie
+    -> getypeerde, immutable datasetrecords en snapshots
+    -> HA config entry.runtime_data / current DataUpdateCoordinator
+    -> CoordinatorEntity / declaratieve SensorEntityDescription
+    -> states, registries, Recorder en automatiseringen
+
+Later, na toepasselijke contractacceptatie:
+    -> afzonderlijke forecastcoordinator / begrensde historieprovider
+    -> forecast- en historie-response actions
+```
+
+Hergebruik de werkelijke modules in PR #39 (ned_api.transport, authentication, rate_limiter en quarter; HA config_flow, coordinator, sensor en getypeerde lifecycle). Refactor stapsgewijs naar de volledige modellen en catalogus uit §6–7; geen parallelle client, coordinator of dubbele requestpipeline. Eén config entry per dienst, stabiele IDs, API-key niet in identifiers. Gebruik Core-sessies met behoud van SSRF-beveiliging, cancellation en native opruiming; de zelfstandige library blijft Home Assistant-onafhankelijk. Entity-properties lezen uitsluitend snapshots, nooit HTTP. Verleng de actuele coordinator niet met forecastpolling zolang die fase niet vrijgegeven is.
+
+### 0.3 Acht prioritaire sensoren: implementatievolgorde
+
+Alle directe datasets starten nationaal (point 0), met kwartiergranulariteit 4 en querytijdzone 0. De functionele prioriteiten en gereserveerde identifiers uit §11.1 blijven ongewijzigd; onderstaande volgorde is de technische afhankelijkheidsvolgorde.
+
+| Sensor | Type / activity / classification | Native waarde | HA device / state class | Actieve scope |
+| --- | --- | --- | --- | --- |
+| Zon | 2 / 1 / 2 | capacity, kW | POWER / MEASUREMENT | Alpha |
+| Wind land | 1 / 1 / 2 | capacity, kW | POWER / MEASUREMENT | Alpha |
+| Wind zee | 51 / 1 / 2 | capacity, kW | POWER / MEASUREMENT | Alpha |
+| Elektriciteitsvraag | 59 / 2 / 2 | capacity, kW | POWER / MEASUREMENT | Alpha |
+| Elektriciteitsproductie | 27 / 1 / 2 | capacity, kW | POWER / MEASUREMENT | Alpha |
+| CO₂-intensiteit | 27 / 1 / 2 | emissionfactor × 1000, g/kWh | Geen / MEASUREMENT | Fase 3, na contractacceptatie |
+| Geschat hernieuwbaar aandeel | 1/2/51/25/21, noemer 27; activity 1, classification 2 | Zie §11.1, % | Geen / MEASUREMENT | Fase 3, na aanvullende bronvalidatie |
+| CO₂-forecast | 27 / 1 / 1 | emissionfactor × 1000, g/kWh | Geen / geen | Fase 4 |
+
+Hergebruik type 27 current voor beide directe metrieken, zonder extra request. Gebruik CO2-device class niet voor emissiemassa of intensiteit (concentratie is een andere grootheid). Maak geen entiteiten aan voor de drie gereserveerde sensoren vóór vrijgave. Nationale zonneproductie omvat eigen gebruik; nationale vraag omvat distributieverliezen; offshore current kan een forecastvervanging zijn. Nationale data zijn geen huishoudelijke energiemeters.
+
+### 0.4 Werkpakketten en acceptatiepoorten
+
+| Volgorde / bestaande fase | Uitvoering | Acceptatiebewijs / resterende afhankelijkheid |
+| --- | --- | --- |
+| A — Convergentie (0–2) | Beoordeel PR #39 en #46 tegen hun exacte heads; behoud beide contract- en codewijzigingen bij samenvoeging, los documentatieconflicten inhoudelijk op en synchroniseer AGENTS, backlog, plan, API-referentie en skills. | Verplichte checks en reviews, gecombineerd getest resultaat; geen merge van een onbewezen head. |
+| B — Lokale alpha (beperkte 1–3) | Volg de door eigenaar vrijgegeven proefscope uit §21.2; bouw exact bijbehorende wheel en verifieer manifestpin, hash, importlocatie, offline requirements, aparte Core-config/venv en rollback. Eigenaar voert alleen de reeds toegestane afzonderlijke proef uit met eigen sleutel. | Echte setup en vijf states, fout-/herstelscenario's, lifecycle, geen sleutel in logs, herstart en verwijdering; registreer daadwerkelijk bewijs. CI-procesproef zonder NED-entry is geen eigenaarstest. |
+| C — Volledig API-contract (0/1) | Verwerk resterende NED IT-antwoorden per vraag; bevestig datasetafhankelijke datatypen, null/afwezig/nul, revisies, filters, paginering, quota, freshness en meetsemantiek. Bouw typed catalogus, parser, veilige paginering en revisieverwerking op toepasselijk bewijs. | BL-003 en fase-1-criteria; offline regressietests. Geen nieuwe live requests zonder afzonderlijke expliciete autorisatie en begrensde hypothese. |
+| D — Volledige Core-lifecycle (2) | Maak alle reguliere config/options/reauth/reconfigure flows, migraties en typed runtime af; behoud registries, IDs, unload/cancellation en per-dataset beschikbaarheid. | Native HA-tests op exacte Core/Python-baseline inclusief setup retry, unload, reload, disabled entities, partial failure en auth-herstel. |
+| E — Current-sensoren (3) | Behoud vijf vermogenssensoren; voeg CO₂-intensiteit pas toe na toepasselijke contractacceptatie en hergebruik type 27. Voeg geschat hernieuwbaar aandeel pas toe bij volledige gelijklopende geldige brondata volgens §11.1. | Sensormapping, eenheden, null/nul, ontbrekende bron, foutisolatie, freshness, statistiek en NL/EN bewezen. Voor aandeel ook type 21/25 en zes-bronnendekking. |
+| F — Forecast en historie (4) | Afzonderlijke classification 1-coordinator (initieel 60 minuten); exact eerstvolgende volledige kwartier voor CO₂-forecast. Daarna get_forecast, begrensde historie en optimale aaneengesloten vensters volgens §13–15. | Horizon werkelijk ontvangen, geen current-fallback, geen gaten/overlap, 23/24/25-uursdagen, stabiele gelijkstandkeuze, response- en requestbudget. |
+| G — Robustness en Platinum (5–6) | Diagnostics, noodzakelijke repairs, redactie, foutovergangen, volledige regressie- en securitytests; bewijs alle toepasselijke Quality Scale-regels. | BL-014, quality_scale.yaml met bewijs per regel, geen open toepasselijke criteria of releaseblokkades. |
+| H — Distributie (7) | Bouw reproduceerbare artefacten; test installatie/update/verwijdering op schone ondersteunde HA. Valideer HACS/Hassfest, metadata, branding, pakketresolutie, licentie, docs en releaseworkflow. | BL-015/016; aparte expliciete toestemming voor daadwerkelijke package-/releasepublicatie en catalogusaanmelding. |
+
+A/B zijn voorbereiding en de bestaande beperkte uitzondering, geen algemene vrijgave van C–H. Onafhankelijke contractdocumentatie en offline regressies mogen parallel; productiefunctionaliteit volgt uitsluitend de bestaande fasepoorten in §21. Werk steeds in kleine PR's met bewijs, niet in één onbewezen totale implementatie.
+
+### 0.5 Contractgestuurde publicatie en requestbudget
+
+- Gebruik voor alpha uitsluitend rechtstreekse geldige capacity-waarden; herstel SEM-001 niet door volume × 4 af te dwingen. Behoud geldig volume in latere modellen als primaire energiebron. CO₂-massa is kg CO₂, intensiteit kg CO₂/kWh; de geplande g/kWh-presentatie is factor 1000. Geen tonheuristiek. Percentage is gedocumenteerd als benuttingsgraad en de ratio-interpretatie is sterk ondersteund; valideer dataset en schaal vóór conversie.
+- Alle ValidFrom/ValidTo UTC, timezone-aware. Alpha kiest uitsluitend gesloten, uitgelijnde kwartieren bij aanvang én ontvangst; geldige leeftijd sinds intervaleinde is halfopen [0, 30 min). De 30 minuten zijn voorlopig projectbeleid, geen NED-SLA. Vervallen of mislukte datasets worden unavailable, echte nul blijft nul; geen herstelmelding zonder bruikbare waarde.
+- Alpha: actuele polling initieel 5 minuten, actieve entity-contexten na de eerste refresh; één UTC-dagquery per dataset, nabij UTC-middernacht maximaal twee. Maximaal vijf respectievelijk tien logische requests per refresh, geen applicatieretries. Procesbudget 120 HTTP-pogingen per 300 seconden met defensieve 429/Retry-After-afhandeling inclusief interne retries, geen bewijs van externe quotascope. Status vóór foutbody. Alleen bevestigde auth-fout leidt tot reauth; 403 niet zonder meer.
+- Kalenderaggregatie pas na bevestigde meetsemantiek en volledige dekking: lokale middernachten afzonderlijk naar UTC, 92/96/100 kwartieren, deduplicatie volgens bevestigde revisiesemantiek; geen upstream-dagaggregaten zolang TZ-002/TZ-003 open zijn. Intervalenergie/massa en forecast niet zonder meer in accumulerende HA-statistieken publiceren.
+- Houd grote tijdreeksen buiten state-attributen en Recorder; response actions valideren config entry, dataset, datumbereik, horizon en maximumrespons. Geen onbeperkte polling, cache of backfill.
+
+### 0.6 Verificatie en eerstvolgende actie
+
+De verplichte gelockte pre-commit-, Ruff-, Pylint-, strict mypy-, pytest-, coverage-, security- en dependencycontroles blijven uit AGENTS.md en §19–20 gelden. Test alle gedragswijzigingen offline; gebruik bij de lokale Core-proef de afzonderlijke upstream-geconstrainteerde startup-venv naast de gelockte ontwikkel-/wheeltestomgeving. De exacte indirecte versies kunnen verschillen. Noteer commit, testomgeving, aantallen, exitstatus, skips en beperkingen; historische CI is geen bewijs voor een nieuwe head.
+
+De Quality Scale-matrix in PR #39 bevat volgens de PR-registratie 24 done, 6 exempt en 24 todo; deze snapshot is geen Platinum-certificering. Actualiseer uitsluitend met geverifieerd bewijs en behoud de bestaande dekkingseisen.
+
+Eerstvolgende actie: rond de review en afstemming van PR #39 en #46 af en verifieer de gecombineerde CI. Daarna kan de reeds geautoriseerde beperkte eigenaarstest worden beoordeeld; verzamel in parallel uitsluitend de resterende [contractvragen](NED_CONTRACT_QUESTIONS.md) voor NED IT. Geen nieuwe live-probe of release op grond van dit plan.
 
 ## 1. Projectdoelstelling
 
@@ -984,6 +1063,8 @@ Indicatieve inspanning, geen gegarandeerde kalenderdoorlooptijd.
 
 Op expliciet eigenaarsbesluit van 24 november 2026 mag fase 1 gedeeltelijk starten vóór volledige BL-003-contractacceptatie: zelfstandige packageconfiguratie, teststructuur, exception-hiërarchie en generieke asynchrone transportlaag met uitsluitend synthetische tests. Datasetafhankelijke parsing, catalogus/meetsemantiek, authenticatie- en foutstatusmapping, API-specifieke rate limiting, revisies, kalenderaggregaties en live NED-aanvragen worden niet vrijgegeven zolang hun contractvoorwaarden ontbreken. BL-003 blijft open; volledige fase-1-acceptatie en volgende afhankelijke fasen blijven geblokkeerd. Geen wijziging aan coverage, CI-kwaliteitsdrempels, beveiliging, Platinum-doel of publicatietoestemming.
 
+De eigenaar heeft op 25 november 2026 bovendien een afzonderlijke, beperkte lokale alpha toegestaan voor positieve historische sleutelvalidatie en vijf current-capacity-datasets. Deze uitzondering is uitgewerkt in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39); zie §0 voor de exacte branchstatus en acceptatie. Zij is geen algemene vrijgave van contractafhankelijke implementatie. De actuele documentatietak bevat die code nog niet.
+
 - [x] Contractonafhankelijke packagebasis en exception-hiërarchie: [herhaalde Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45497802933/job/138812806119) op b5b58f2 slaagt, inclusief strict mypy, negen API-tests, 100% coverage van 11 statements zonder branches en geïsoleerde wheelinstallatie. Eerste mypy-fout door lege integratiemap hersteld met recursieve bronselectie. Zie de [kwaliteitsverificatieskill](../.agents/skills/ha-quality-verification/SKILL.md). Geen volledige fase-1-acceptatie.
 - [x] Generieke transportlaag met synthetische tests: [PR #33-baseline](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45499428326/job/138818444788) slaagt op Python 3.14.10: 47 API-tests, 70 statements en 18 branches volledig gedekt, Ruff/Pylint/strict mypy en geïsoleerde wheelinstallatie met gelockte aiohttp/yarl-versies geslaagd. PR #33 gemerged op main 2886a03c033c2ae66a5af368ec5947811e7ce216. Het verschil met 71 lokale statements komt uit de verschillende meetomgevingen; geen gemiste statements in beide rapporten. Geen NED-specifieke mapping.
 - [x] Aanvullende loopback-HTTPS-regressietests: [herhaalde Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45501051151/job/138824117653) en [Python-next](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45501051016/job/138824116332) op d283ad3 beide 54 geslaagd; 70 statements en 18 branches volledig gedekt op de baseline. Eerste HA-socketblokkade hersteld met gerichte socket_enabled-fixture en loopback-hostrestrictie. Zie [API-tests](../tests/api/README.md). Geen volledige fase-1-acceptatie.
@@ -1000,6 +1081,8 @@ Op expliciet eigenaarsbesluit van 24 november 2026 mag fase 1 gedeeltelijk start
 - [ ] API-fixtures en contracttests opstellen.
 
 ### 21.3 Fase 2 — Integration Core
+
+De beperkte alpha in PR #39 bevat al een geteste native lifecycle en vijf sensorentiteiten. De volledige fase blijft open; behoud de afzonderlijke bewijsstatus uit §0 en beoordeel de onderstaande checklist op de gecombineerde, gemergede implementatie.
 
 - [ ] manifest.json configureren.
 - [ ] Config Flow implementeren.

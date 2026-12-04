@@ -8,7 +8,7 @@ Gain insight into energy data and make informed choices using historical, curren
 
 This project develops a custom integration for [Home Assistant](https://www.home-assistant.io/) using the [Nationaal Energie Dashboard (NED)](https://ned.nl/) API. The goal is to make Dutch energy data available to Home Assistant sensors, dashboards and automations.
 
-> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. No working integration or installable release is available yet.
+> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. No installable integration is available on main. A limited local alpha with five national power sensors is under development in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39); no public release.
 
 ## Energy data
 
@@ -73,7 +73,7 @@ The integration and user guides will support Dutch and English, using Home Assis
 
 ## Roadmap
 
-See the [prioritized backlog](docs/BACKLOG.md) for outstanding settings, dependencies and acceptance criteria.
+See the [implementation roadmap in the integration plan](docs/INTEGRATION_PLAN.md#0-uitvoeringsroute-vanaf-4-december-2026) and the [prioritized backlog](docs/BACKLOG.md). First review, combined CI and a separate local alpha trial; then full contract acceptance, additional sensors, forecasts/history, Platinum evidence and distribution only after authorization. The checklist below covers full phase acceptance.
 
 - [x] Establish the repository structure and development guidelines.
 - [ ] Implement the NED API client and data models.
