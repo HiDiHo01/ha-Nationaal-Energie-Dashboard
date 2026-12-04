@@ -1,6 +1,6 @@
 # NED API — verzoek om contractverduidelijking
 
-Datum: 24 november 2026. Backlog: BL-003. Status: verzending per e-mail op 24 november 2026 door de eigenaar bevestigd; in afwachting van leveranciersantwoord. Contactkanaal: [NED contact](https://ned.nl/nl/contact). De daadwerkelijke verzonden tekst en aflevering zijn niet onafhankelijk gecontroleerd. Geen API-key, accountgegevens, ruwe payloads of recordidentifiers delen. De [contractreferentie](API_REFERENCE.md) bevat de onderzoeksdetails en blijft de canonieke bron.
+Datum: 24 november 2026. Backlog: BL-003. Status: verzending per e-mail op 24 november 2026 door de eigenaar bevestigd; gedeeltelijk antwoord door de eigenaar aangeleverd op 4 december 2026. Contactkanaal: [NED contact](https://ned.nl/nl/contact). De daadwerkelijke verzonden tekst en aflevering zijn niet onafhankelijk gecontroleerd. Geen API-key, accountgegevens, ruwe payloads of recordidentifiers delen. De [contractreferentie](API_REFERENCE.md) bevat de onderzoeksdetails en blijft de canonieke bron.
 
 ## Vastgelegd conceptbericht
 
@@ -29,3 +29,9 @@ Met vriendelijke groet,
 - 2026-11-24: eigenaar bevestigt verzending per e-mail. Geen leveranciersantwoord ontvangen. Sluit geen afwijking en verwijder geen acceptatievoorwaarde op basis van de verzending.
 - Registreer na ontvangst per vraag bron, datum, toepasselijke dataset, bevestigde garantie en resterende onzekerheid in API_REFERENCE.md; actualiseer plan, backlog en skills en maak waar nodig geschoonde synthetische regressietests.
 - Geen identieke nieuwe live-probe. Alleen een concrete nieuwe hypothese met afzonderlijke autorisatie, veilige credentials en begrensd requestbudget.
+
+## Gedeeltelijk antwoord — 4 december 2026
+
+Op 4 december 2026 door de eigenaar aangeleverde leveranciersreactie: emission in kg CO₂, emissionfactor in kg CO₂/kWh, ValidFrom en ValidTo altijd UTC; voor capacity, volume en percentage verwijst NED naar de [definities](https://ned.nl/nl/definities), voor overige vragen naar de [handleiding](https://ned.nl/nl/handleiding-api). Beide openbare pagina’s op 4 december geraadpleegd. De e-mail is niet onafhankelijk geauthenticeerd. De eenheidsvraag van SEM-002 is bevestigd; OpenAPI-correctie, afronding, mixbetekenis, percentage-schaal, SEM-001, TZ-001/002/003, filters, revisies, forecastdekking, autorisatie en limietdetails blijven open. UTC-responsevelden bevestigen geen correcte kalendergrenzen of querytijdzone. Geen nieuwe live probe of scope-uitbreiding.
+
+Vraag 2: eenheden bevestigd, overige onderdelen open. Vraag 3: UTC-output bevestigd, afwijkende daggrenzen en response-ID niet verklaard. Vraag 1 en overige vragen: verwijzing naar documentatie, geen aanvullende specifieke bevestiging. Zie [contractreferentie](API_REFERENCE.md).

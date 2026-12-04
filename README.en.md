@@ -8,13 +8,13 @@ Gain insight into energy data and make informed choices using historical, curren
 
 This project develops a custom integration for [Home Assistant](https://www.home-assistant.io/) using the [Nationaal Energie Dashboard (NED)](https://ned.nl/) API. The goal is to make Dutch energy data available to Home Assistant sensors, dashboards and automations.
 
-> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. No working integration or installable release is available yet.
+> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. The limited local alpha has been tested offline; no public installable release is available yet.
 
-The development branch contains a limited local alpha (0.1.0a1): real credential validation, an independent UTC quarter-hour parser and five national power sensors. Use only the exact matching locally built wheel for the test installation; no HACS installation or public release. CO₂, forecast and the estimated renewable share remain reserved until their contract conditions are met. CI passed on 7a5956d; the new remediation commit and live installation require separate verification; BL-003 and the general phase gates remain open.
+The development branch contains a limited local alpha (0.1.0a1): real credential validation, an independent UTC quarter-hour parser and five national power sensors. Use only the exact matching locally built wheel for the test installation; no HACS installation or public release. CO₂, forecast and the estimated renewable share remain reserved until their contract conditions are met. All four workflows passed on 93095c8; local wheel verification and functional owner testing remain required; BL-003 and the general phase gates remain open.
 
-Review remediation R39-01–08: status-first error handling, Retry-After, per-attempt budget, independent dataset availability and receipt timestamp. Use the controlled local launcher for the separate test environment. Native lifecycle and wheel preflight tests passed on 7a5956d; the new remediation requires revalidation. No new live probes or release.
+Review remediation R39-01–08: status-first error handling, Retry-After, per-attempt budget, independent dataset availability and receipt timestamp. Use the controlled local launcher for the separate test environment. Native lifecycle, wheel preflight and minimal Core process checks passed on 93095c8. No new live probes or release.
 
-R39-09–12 and CodeRabbit: periodic polling only for active entity contexts (first refresh all five), half-open 30-minute freshness window, no recovery message without a fresh closed quarter; all active datasets lacking usable readings fail the update and trigger native setup retry. HTTP asctime-date is interpreted as UTC per RFC 9110 section 5.6.7. The launcher probe uses a temporary venv and minimal localhost HTTP configuration, no NED entry or key; full frontend and owner testing remain open.
+R39-09–12 and CodeRabbit: periodic polling only for active entity contexts (first refresh all five), half-open 30-minute freshness window, no recovery message without a fresh closed quarter; all active datasets lacking usable readings fail the update and trigger native setup retry. HTTP asctime-date is interpreted as UTC per RFC 9110 section 5.6.7. The launcher probe passed on 93095c8 with a temporary venv and minimal localhost HTTP configuration, no NED entry or key; full default_config, browser and owner testing remain open.
 
 ## Energy data
 
@@ -30,7 +30,7 @@ According to the source description, the NED API provides the data below. The te
 | Historical data | Available from 2016 for selected energy sources |
 | Forecasts | Up to one week ahead for selected datasets |
 
-Depending on the dataset, available intervals include 10 minutes, 15 minutes, one hour, one day, one month or one year. The NED manual describes power (kW), interval energy (kWh), CO₂ emissions (kg) and emission factors (kg CO₂/kWh). However, the OpenAPI description specifies tonnes for emissions; the examined type-27 quarter-hour records support kg, but the formal unit remains unconfirmed. Power and energy cannot always be derived exactly from each other. Local daily totals are intended to be calculated from fully validated UTC quarter-hour intervals; API daily aggregates remain excluded while the calendar discrepancies are unresolved. See the [contract investigation](docs/API_REFERENCE.md).
+Depending on the dataset, available intervals include 10 minutes, 15 minutes, one hour, one day, one month or one year. The NED manual describes power (kW), interval energy (kWh), CO₂ emissions (kg) and emission factors (kg CO₂/kWh). NED confirms (supplier reply supplied by the owner, 4 December 2026) emission in kg CO₂, emissionfactor in kg CO₂/kWh and validfrom/validto in UTC. The previously observed OpenAPI description in tonnes remains a documentation discrepancy; rounding, mix semantics and other contract questions remain open. Power and energy cannot always be derived exactly from each other. Local daily totals are intended to be calculated from fully validated UTC quarter-hour intervals; API daily aggregates remain excluded while the calendar discrepancies are unresolved. See the [contract investigation](docs/API_REFERENCE.md).
 
 ## Planned functionality
 
@@ -91,7 +91,8 @@ See the [prioritized backlog](docs/BACKLOG.md) for outstanding settings, depende
 - [ ] Provide sensors and forecasts.
 - [ ] Add Dutch and English integration translations, diagnostics and error handling.
 - [x] Establish development tooling, pre-commit and baseline CI.
-- [ ] Complete substantive integration tests and full quality validation.
+- [x] Offline alpha lifecycle, wheel preflight and minimal Core process checks on 93095c8.
+- [ ] Complete functional local owner testing and full quality validation.
 - [x] Confirm Marketplace admission requirements and runtime distribution strategy (phase 0; actual catalog admission and installation remain pending).
 - [ ] Implement Marketplace compatibility, metadata, branding and installation/update tests.
 - [ ] Demonstrate successful HACS and Hassfest validation and applicable Platinum criteria.

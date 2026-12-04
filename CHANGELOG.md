@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- 4 december 2026: NED bevestigt (door de eigenaar aangeleverde reactie, 4 december 2026) emission in kg CO₂, emissionfactor in kg CO₂/kWh en validfrom/validto in UTC. De eerder vastgestelde OpenAPI-omschrijving in ton blijft een documentatieafwijking; afronding, mixbetekenis en overige contractvragen blijven open. [Baseline CI 45527511010](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010/job/138914399504) op 93095c8: 205/205 offline tests, 553 statements en 126 branches volledig gedekt, vijf upstream waarschuwingen; alle vier workflows geslaagd. Native wheelinstallatie, hashpreflight, negatieve manifest-/wheelproeven en twee Core-start/stopcycli met minimale localhost-configuratie en verplichte frontend geslaagd; beide omgevingen geaudit zonder bekende kwetsbaarheden. Geen NED-entry of live NED-verzoeken. Volledige default_config, browser, lokale eigenaarstest en publieke installatie blijven onbewezen. Nieuwe documentatierevisies vereisen eigen CI.
+
 - R39-09–12 en CodeRabbit: periodieke polling uitsluitend voor actieve entity-contexten (eerste refresh alle vijf), halfopen 30-minutenvenster, geen herstelmelding zonder vers gesloten kwartier; alle actieve datasets zonder bruikbare waarde geven een updatefout en bij setup een native retry. HTTP asctime-date wordt als UTC verwerkt volgens RFC 9110 §5.6.7. De launcherproef gebruikt een tijdelijke venv met minimale localhost-HTTP-configuratie, geen NED-entry of sleutel; volledige frontend- en eigenaarstest blijven open.
 
 - R39-01–08: status-first foutafhandeling, Retry-After, per-attempt limiter, gedeeltelijke datasetbeschikbaarheid, ontvangsttijd en gesloten-intervalbeleid, één actieve coordinator, native lifecycle-tests, gecontroleerde lokale launcher en Quality Scale-matrix. Definitieve CI nog vereist; geen live NED-probes of publicatie.
@@ -42,6 +44,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- 4 December 2026: NED confirms (supplier reply supplied by the owner, 4 December 2026) emission in kg CO₂, emissionfactor in kg CO₂/kWh and validfrom/validto in UTC. The previously observed OpenAPI description in tonnes remains a documentation discrepancy; rounding, mix semantics and other contract questions remain open. [Baseline CI 45527511010](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010/job/138914399504) on 93095c8: 205/205 offline tests, all 553 statements and 126 branches covered, five upstream warnings; all four workflows passed. Native wheel installation, hash preflight, negative manifest/wheel checks and two Core start/stop cycles with minimal localhost configuration and mandatory frontend passed; both environments audited without known vulnerabilities. No NED entry or live NED requests. Full default_config, browser, local owner testing and public installation remain unverified. New documentation revisions require their own CI.
 
 - R39-09–12 and CodeRabbit: periodic polling only for active entity contexts (first refresh all five), half-open 30-minute freshness window, no recovery message without a fresh closed quarter; all active datasets lacking usable readings fail the update and trigger native setup retry. HTTP asctime-date is interpreted as UTC per RFC 9110 section 5.6.7. The launcher probe uses a temporary venv and minimal localhost HTTP configuration, no NED entry or key; full frontend and owner testing remain open.
 

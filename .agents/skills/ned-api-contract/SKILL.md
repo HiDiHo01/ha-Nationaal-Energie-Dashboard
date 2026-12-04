@@ -50,3 +50,9 @@ Zie [reviewherstel](../../../docs/PR39_REVIEW.md). Niet-200 status vóór bodyva
 ### HTTP asctime-date
 
 RFC 9110 §5.6.7 verplicht herkenning van de obsolete asctime-date als UTC; accepteer uitsluitend de exacte grammatica bij een naïeve datum, geen willekeurige tijdzoneloze datum. Synthetische regressietests voor enkele en dubbele dagcijfers; geen NED-contractclaim.
+
+## Leveranciersantwoord 4 december 2026
+
+Op 4 december 2026 door de eigenaar aangeleverde leveranciersreactie: emission in kg CO₂, emissionfactor in kg CO₂/kWh, ValidFrom en ValidTo altijd UTC; voor capacity, volume en percentage verwijst NED naar de [definities](https://ned.nl/nl/definities), voor overige vragen naar de [handleiding](https://ned.nl/nl/handleiding-api). Beide openbare pagina’s op 4 december geraadpleegd. De e-mail is niet onafhankelijk geauthenticeerd. De eenheidsvraag van SEM-002 is bevestigd; OpenAPI-correctie, afronding, mixbetekenis, percentage-schaal, SEM-001, TZ-001/002/003, filters, revisies, forecastdekking, autorisatie en limietdetails blijven open. UTC-responsevelden bevestigen geen correcte kalendergrenzen of querytijdzone. Geen nieuwe live probe of scope-uitbreiding.
+
+Geen extra contractafhankelijke implementatie zonder de overige acceptatievoorwaarden.
