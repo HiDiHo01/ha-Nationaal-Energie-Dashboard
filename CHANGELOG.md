@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- Schriftelijke NED-bevestiging geregistreerd: emission in kg CO₂, emissionfactor in kg CO₂/kWh en ValidFrom/ValidTo altijd UTC. SEM-002 gedeeltelijk opgelost; resterende contractvragen en fasepoorten blijven open. Contractdocumentatie, skills en tweetalige gebruikersdocumentatie gesynchroniseerd; geen runtimewijziging of live API-test.
+
 - Acht prioritaire nationale sensoren vastgelegd; CO₂-forecast volgt fase 4 en het geschatte hernieuwbare elektriciteitsaandeel krijgt een expliciete rekenmethode met voorlopige CBS-afvalfactor 0.53 en vereist aanvullende contractvalidatie. Geen sensorimplementatie of wijziging van de fasepoorten.
 
 - Contractonafhankelijke asynchrone HTTPS-transportlaag met sessie-injectie, responslimiet, time-outs en geschoonde exceptions; 38 nieuwe synthetische tests. NED-specifieke verwerking blijft geblokkeerd door BL-003.
@@ -30,6 +32,8 @@
 - Nog geen installeerbare integratie, daadwerkelijke integratievertalingen of publieke release.
 
 ### English
+
+- Recorded written NED confirmation: emission in kg CO₂, emissionfactor in kg CO₂/kWh and ValidFrom/ValidTo always in UTC. SEM-002 partially resolved; remaining contract questions and phase gates stay open. Contract documentation, skills and bilingual user documentation synchronized; no runtime change or live API test.
 
 - Eight priority national sensors specified; the CO₂ forecast follows phase 4 and estimated renewable electricity share has an explicit formula with provisional CBS waste factor 0.53 and requires additional contract validation. No sensor implementation or change to the phase gates.
 
