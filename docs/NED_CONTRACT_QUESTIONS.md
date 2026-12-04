@@ -39,7 +39,7 @@ Met vriendelijke groet,
 | SEM-002 | Gedeeltelijk bevestigd | Emission in kg CO₂ en emissionfactor in kg CO₂/kWh bevestigd; exacte formule, afronding, emissiemix, toepasselijkheid en correctie OpenAPI blijven open. |
 | TZ-001/002/003 | Gedeeltelijke algemene tijdstempelbevestiging | ValidFrom/ValidTo altijd UTC; query-/recordtijdzone-ID's, daggrenzen, DST, filters en volume blijven open. |
 | Datakwaliteit en percentage | Gedeeltelijk documentatiebewijs | Definitie en formule ondersteunen ratio; handleiding beschrijft nul emissie zonder opgegeven factor. Bevestig universele schaal, bereik, datasetondersteuning en de werkelijke representatie van afwezig, null, nul en niet-toepasselijk. |
-| Datumfilters, forecast en revisies | Gedeeltelijk documentatiebewijs | YYYY-MM-DD en vier filtermodi gedocumenteerd; lastupdate kan wijzigen zonder inhoudelijke wijziging. Inclusiviteit, dekking, horizon, vertraging, revisiesleutel, volgorde en herkomst blijven open. |
+| Datumfilters, forecast en revisies | Gedeeltelijk documentatiebewijs | YYYY-MM-DD en vier filtermodi gedocumenteerd; lastupdate kan wijzigen zonder inhoudelijke wijziging. Inclusiviteit, dekking, horizon, vertraging, revisiesleutel, volgorde en een recordgebonden indicator voor gemeten/model/forecastvervangende current-waarden blijven open. |
 | Transport | Gedeeltelijk documentatiebewijs | Limiet 200/5 minuten en persoonlijke accountgebonden sleutel gedocumenteerd; authenticatie-/autorisatiefouten, rate-limit-scope, Retry-After en pagineringsstabiliteit blijven open. |
 
 Vraag uitsluitend de resterende punten aan het IT-team; herhaal de bevestigde eenheids- en UTC-vragen niet. Geen vervolgbericht verzonden vanuit deze repositorywijziging. BL-003 en alle bestaande fasepoorten blijven open.

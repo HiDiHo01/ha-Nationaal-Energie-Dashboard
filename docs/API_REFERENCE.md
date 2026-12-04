@@ -20,6 +20,7 @@ Gebruik de productiebronnen; de acceptatieomgeving kan achterlopen. Documentatie
 | Methode / endpoint | GET https://api.ned.nl/v1/utilizations |
 | Authenticatie | Header X-AUTH-TOKEN per verzoek; persoonlijke sleutel gekoppeld aan account en naam |
 | Accept | application/ld+json |
+| Authorisation | Parameterlijst noemt True; geen bewijs dat deze parameter nodig is voor /utilizations |
 | Gedocumenteerde limiet | 200 verzoeken / 5 minuten |
 | Classificatie | 1 forecast, 2 current |
 | Granulariteit | 3/4/5/6/7/8 = 10 min / 15 min / uur / dag / maand / jaar |
@@ -27,7 +28,7 @@ Gebruik de productiebronnen; de acceptatieomgeving kan achterlopen. Documentatie
 | Point | 0 NL; 1–12 provincies; 14 offshore; 28–31 en 33–36 windparken (historische/actuele beschikbaarheid niet afgeleid uit de lijst) |
 | Datumfilters | validfrom[after], validfrom[strictly_before], validfrom[before], validfrom[strictly_after]; gedocumenteerd datumformaat YYYY-MM-DD |
 
-Querydimensies: point, type, granularity, granularitytimezone, classification, activity en datumfilters. De handleiding noemt ook collectiewaarden; de bestaande OpenAPI-export beschrijft arrayfilters. Begin met één dataset per verzoek; exacte collectie-encoding, ondersteunde combinaties en grenssemantiek nog toetsen. Gebruik uitsluitend de productie-origin api.ned.nl; de oude netanders.io-endpoint is volgens de handleiding buiten gebruik. De handleiding noemt meerdere uitvoerformaten; JSON-LD blijft het gekozen clientcontract. Een accountgebonden sleutel bewijst niet dat het requestbudget per account of sleutel wordt geteld.
+Querydimensies: point, type, granularity, granularitytimezone, classification, activity en datumfilters. De handleiding noemt ook collectiewaarden; de bestaande OpenAPI-export beschrijft arrayfilters. Begin met één dataset per verzoek; exacte collectie-encoding, ondersteunde combinaties en grenssemantiek nog toetsen. Gebruik uitsluitend de productie-origin api.ned.nl; de oude netanders.io-endpoint is volgens de handleiding buiten gebruik. De handleiding noemt meerdere uitvoerformaten; JSON-LD blijft het gekozen clientcontract. Een accountgebonden sleutel bewijst niet dat het requestbudget per account of sleutel wordt geteld. De openbare voorbeelden zijn illustratief: kopieer geen redirectgedrag, onbeperkte time-outs of ruwe response-logging naar de client. Behoud de vaste HTTPS-origin, uitgeschakelde redirects, begrensde time-outs en geredigeerde foutcontext.
 
 De handleiding specificeert 0 = UTC en 1 = Europe/Amsterdam voor de interpretatie van querydatums; alle geretourneerde datetimes zijn volgens de handleiding UTC (het voorbeeld bevat ook lastupdate met UTC-offset). Het voorbeeld noemt tijdzone 1 echter UTC, in strijd met die beschrijving. Het verschil tussen query-ID 1 en record-ID 0 in het voorbeeld is op zichzelf geen tijdstempelfout. De handleiding vermeldt dat dag/maand/jaar 1 vereisen. Live-observaties hieronder bevestigen voor nationale historische zonne-energie dat kwartierdata met querytijdzone 1 records met tijdzone-ID 0 en correcte Nederlandse kalendergrenzen levert. Ook levert daggranulariteit met querytijdzone 0 een record op, in strijd met de verwachte beperking. De gerichte dagprobe hieronder heeft beide grensafwijkingen gemeten; oorzaken en meetsemantiek blijven open.
 
@@ -59,6 +60,20 @@ Alle onderstaande typen zijn gedocumenteerd voor historie, current en forecast; 
 | 59 | 2 | 0 | 4–8 | Elektriciteitsverbruik |
 
 Begin met point=0, granularity=4; forecast/current afzonderlijk. CO₂-productie-intensiteit gebruikt dezelfde dataset 27 als productiecijfers, niet huishoudelijk verbruik. ID 55 betreft lokale distributiebedrijven, niet uitsluitend huishoudens.
+
+### Datasetsemantiek en herkomst
+
+De [NED-definities](https://ned.nl/nl/definities), opnieuw gecontroleerd op 4 december 2026, verduidelijken de volgende eigenschappen. Dit zijn bronbeschrijvingen, geen nieuwe runtimegaranties.
+
+| Dataset | Gedocumenteerde betekenis en beperking |
+| --- | --- |
+| 1 — Wind | Landwind omvat ook turbines op binnenwateren; modeldata. |
+| 2 — Solar | Totale zonne-elektriciteitsproductie, inclusief eigen gebruik achter de meter; modeldata, geen netto teruglevering. |
+| 51 — WindOffshoreC | Forecast uit een model; current gebaseerd op ENTSO-E-metingen, met tijdelijke forecastvervanging wanneer metingen ontbreken. |
+| 27 / activity 1 — ElectricityMix | CO₂-intensiteit van elektriciteitsproductie. Dezelfde type-ID met activity 3/4 betreft grensoverschrijdende elektriciteitsstromen; dit is geen equivalente dataset. |
+| 59 — ElectricityLoad | Nationale elektriciteitsvraag inclusief distributieverliezen; niet gelijk aan huishoudelijk eindverbruik. |
+
+Geografische ID's zijn datasetafhankelijk. De definities noemen bijvoorbeeld 37–41 voor grensoverschrijdende elektriciteit (type 27, activity 3/4) en 42–81 voor gasstromen (type 28). Dit is aanvullende documentatie, geen uitbreiding van P0, gevalideerde combinaties of productieondersteuning. Beschouw current nooit automatisch als gemeten; een recordgebonden indicator voor meet- of modelherkomst blijft te bevestigen.
 
 ### Relevante wijzigingen
 
@@ -267,7 +282,7 @@ De gerapporteerde vorm bevestigt bereikbaarheid en toegang voor de uitgevoerde v
 
 ## Leveranciersverduidelijking
 
-Het [conceptverzoek aan NED](NED_CONTRACT_QUESTIONS.md) bundelt SEM-001, SEM-002, TZ-001/002/003 en de resterende contractvragen. Verzending per e-mail op 24 november 2026 door de eigenaar bevestigd. Op 4 december 2026 heeft de eigenaar een schriftelijke reactie van NED aangeleverd. De oorspronkelijke verzenddatum van de reactie, mailheaders en aflevering zijn niet onafhankelijk gecontroleerd; de registratie betreft de geschoonde inhoud, geen nieuwe live-observatie. NED verwijst voor capacity, volume en percentage naar de [definities](https://ned.nl/nl/definities) en voor overige vragen naar de [handleiding](https://ned.nl/nl/handleiding-api); bij resterende onduidelijkheden biedt NED doorgeleiding naar het IT-team aan. De officiële [handleiding](https://ned.nl/nl/handleiding-api) bevestigt bovendien dat lastupdate kan wijzigen door herberekening zonder wijziging van de intervalwaarde; behandel een gewijzigde timestamp niet automatisch als gewijzigde energie-inhoud. Stabiele revisiesleutel, selectievolgorde, verwijdering en herkomst blijven te bevestigen.
+Het [conceptverzoek aan NED](NED_CONTRACT_QUESTIONS.md) bundelt SEM-001, SEM-002, TZ-001/002/003 en de resterende contractvragen. Verzending per e-mail op 24 november 2026 door de eigenaar bevestigd. Op 4 december 2026 heeft de eigenaar een schriftelijke reactie van NED aangeleverd. De oorspronkelijke verzenddatum van de reactie, mailheaders en aflevering zijn niet onafhankelijk gecontroleerd; de registratie betreft de geschoonde inhoud, geen nieuwe live-observatie. NED verwijst voor capacity, volume en percentage naar de [definities](https://ned.nl/nl/definities) en voor overige vragen naar de [handleiding](https://ned.nl/nl/handleiding-api); bij resterende onduidelijkheden biedt NED doorgeleiding naar het IT-team aan. De officiële [handleiding](https://ned.nl/nl/handleiding-api) bevestigt bovendien dat lastupdate kan wijzigen door herberekening zonder wijziging van de intervalwaarde; behandel een gewijzigde timestamp niet automatisch als gewijzigde energie-inhoud. De genoemde triggers zijn wijzigingen in brondata, modelparameters of het model, zowel periodiek als handmatig. Stabiele revisiesleutel, selectievolgorde, verwijdering en herkomst blijven te bevestigen.
 
 
 ### Schriftelijk bevestigde contracteigenschappen — geregistreerd 4 december 2026

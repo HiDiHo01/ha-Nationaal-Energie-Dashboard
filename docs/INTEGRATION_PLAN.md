@@ -170,7 +170,7 @@ Bied alleen geldige datasetcombinaties aan. Gebruik kwartierdata als MVP-uitgang
 
 ### 3.7 Geografische ondersteuning
 
-Nederland (point 0) is standaard. Provincies 1–12 zijn gedocumenteerd voor zon en wind op land. Offshore P0 gebruikt nationaal type 51; types 17 en 22 worden volgens changelog v1.28.0 uitgefaseerd. Bied geen individuele windparken aan zonder nieuw bewijs. Valideer overige locaties en combinaties vóór implementatie.
+Nederland (point 0) is standaard. Provincies 1–12 zijn gedocumenteerd voor zon en wind op land. Offshore P0 gebruikt nationaal type 51; types 17 en 22 worden volgens changelog v1.28.0 uitgefaseerd. Bied geen individuele windparken aan zonder nieuw bewijs. De [datasetsemantiek](API_REFERENCE.md#datasetsemantiek-en-herkomst) documenteert ook grensoverschrijdende stroom- en gaslocaties; behandel point-ID's altijd in combinatie met type en activity. Valideer overige locaties en combinaties vóór implementatie; geen uitbreiding van P0.
 
 ## 4. Softwarearchitectuur
 
@@ -729,7 +729,7 @@ Dit is een architectuurbesluit, geen geïmplementeerde of volledig gevalideerde 
 | Ingang zomertijd | 23 | 92 |
 | Ingang wintertijd | 25 | 100 |
 
-Gebruik geen vaste 96 records per dag. Dedupliceer historische revisies op dataset en geldigheidsinterval. Gebruik lastupdate voor revisieselectie, maar beschouw een wijziging van lastupdate niet automatisch als gewijzigde meetwaarde. Vervang oudere records; tel revisies niet op.
+Gebruik geen vaste 96 records per dag. Dedupliceer historische revisies op dataset en geldigheidsinterval. Gebruik lastupdate voor revisieselectie pas volgens de bevestigde revisiesemantiek. Herberekening kan volgen op gewijzigde brondata of modellen en verandert niet noodzakelijk de meetwaarde; een nieuwe lastupdate alleen is geen bewijs van gewijzigde energie-inhoud. Vervang oudere records; tel revisies niet op.
 
 ## 16. Foutafhandeling en beschikbaarheid
 
