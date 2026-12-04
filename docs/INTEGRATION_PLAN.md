@@ -605,7 +605,7 @@ I_gewogen = som(E_i × I_i) / som(E_i), waarbij E_i het bijbehorende energievolu
 
 ### 12.4 Benuttingsgraad
 
-Converteer een eenheidsloze ratio naar procenten na contractvalidatie. Benuttingsgraad is niet hetzelfde als aandeel van een energiebron in de totale productie.
+De [NED-definities](https://ned.nl/nl/definities) relateren de benuttingsgraad aan de maximale effectieve capaciteit via capacity / percentage. Het [openbare API-voorbeeld en de contractobservaties](API_REFERENCE.md#velddefinities-en-presentatie) ondersteunen een dimensieloze ratio. Converteer uitsluitend na toepasselijke contractvalidatie naar procenten (ratio × 100) op de presentatiegrens. Geen conversieheuristiek op basis van waardegrootte, geen automatische afkapping of deling door nul. Valideer schaal, bereik, toepasselijkheid en null/nul per dataset. Benuttingsgraad is niet hetzelfde als aandeel van een energiebron in de totale productie.
 
 ### 12.5 Energy Dashboard
 

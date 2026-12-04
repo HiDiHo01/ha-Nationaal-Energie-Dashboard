@@ -35,10 +35,10 @@ Met vriendelijke groet,
 
 | Vraag | Status | Nog te verduidelijken |
 | --- | --- | --- |
-| SEM-001 | Open | Onafhankelijke berekening van capacity/volume, precisie, afronding en leidend veld. |
+| SEM-001 | Open; betekenis en eenheden gedocumenteerd | Verklaar afwijkingen van de gedocumenteerde vermogensrelatie, precisie, afronding en leidend veld. |
 | SEM-002 | Gedeeltelijk bevestigd | Emission in kg CO₂ en emissionfactor in kg CO₂/kWh bevestigd; exacte formule, afronding, emissiemix, toepasselijkheid en correctie OpenAPI blijven open. |
 | TZ-001/002/003 | Gedeeltelijke algemene tijdstempelbevestiging | ValidFrom/ValidTo altijd UTC; query-/recordtijdzone-ID's, daggrenzen, DST, filters en volume blijven open. |
-| Datakwaliteit en percentage | Open | Schaal, bereik, datasetondersteuning en onderscheid tussen afwezig, null, nul en niet-toepasselijk. |
+| Datakwaliteit en percentage | Gedeeltelijk documentatiebewijs | Definitie en formule ondersteunen ratio; bevestig universele schaal, bereik, datasetondersteuning en onderscheid tussen afwezig, null, nul en niet-toepasselijk. |
 | Datumfilters, forecast en revisies | Open | Inclusiviteit, dekking, horizon, vertraging, revisiesleutel, volgorde en herkomst. |
 | Transport | Open | Authenticatie-/autorisatiefouten, rate-limit-scope, Retry-After en pagineringsstabiliteit. |
 

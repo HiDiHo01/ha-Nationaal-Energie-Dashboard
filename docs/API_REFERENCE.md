@@ -31,7 +31,20 @@ Querydimensies: point, type, granularity, granularitytimezone, classification, a
 
 De handleiding geeft tegenstrijdige tijdzone-informatie: 0 = UTC, 1 = Europe/Amsterdam, maar het voorbeeld toont een request met 1 en een record met 0. De handleiding vermeldt dat dag/maand/jaar 1 vereisen. Live-observaties hieronder bevestigen voor nationale historische zonne-energie dat kwartierdata met querytijdzone 1 records met tijdzone-ID 0 en correcte Nederlandse kalendergrenzen levert. Ook levert daggranulariteit met querytijdzone 0 een record op, in strijd met de verwachte beperking. De gerichte dagprobe hieronder heeft beide grensafwijkingen gemeten; oorzaken en meetsemantiek blijven open.
 
-Velden volgens de handleiding: capacity (naar uurwaarde omgerekende capaciteit in kW), volume (intervalenergie in kWh), emission (kg CO₂), emissionfactor (kg CO₂/kWh), percentage (benuttingsgraad), validfrom, validto, lastupdate. NED heeft beide CO₂-eenheden en UTC voor ValidFrom/ValidTo schriftelijk bevestigd; zie [leveranciersverduidelijking](#leveranciersverduidelijking). De eerder opgehaalde OpenAPI-omschrijving noemt ten onrechte ton; een schemacorrectie is niet aangetoond. De getoonde percentagewaarde lijkt een ratio; bewijs schaal en bereik vóór conversie. Het documentatievoorbeeld is geen geldige volledige JSON-response. Null, afwezigheid en nul niet gelijkstellen zonder contractbewijs.
+Velden volgens de handleiding: capacity (naar uurwaarde omgerekende capaciteit in kW), volume (intervalenergie in kWh), emission (kg CO₂), emissionfactor (kg CO₂/kWh), percentage (benuttingsgraad), validfrom, validto, lastupdate. NED heeft beide CO₂-eenheden en UTC voor ValidFrom/ValidTo schriftelijk bevestigd; zie [leveranciersverduidelijking](#leveranciersverduidelijking). De eerder opgehaalde OpenAPI-omschrijving noemt ten onrechte ton; een schemacorrectie is niet aangetoond. De definitie van percentage als benuttingsgraad, de bijbehorende formule en het API-voorbeeld ondersteunen een dimensieloze ratio; universele schaal, bereik en toepasselijkheid blijven te verifiëren. Zie [velddefinities](#velddefinities-en-presentatie). Het documentatievoorbeeld is geen geldige volledige JSON-response. Null, afwezigheid en nul niet gelijkstellen zonder contractbewijs.
+
+## Velddefinities en presentatie
+
+Broncontrole 4 december 2026: de door NED aangewezen [kolomdefinities](https://ned.nl/nl/definities) en [API-handleiding](https://ned.nl/nl/handleiding-api). Dit is documentatiebewijs, geen nieuwe geauthenticeerde observatie.
+
+| Veld | Gedocumenteerde betekenis | Eenheid |
+| --- | --- | --- |
+| capacity | Naar uurwaarde omgerekend intervalvermogen | kW |
+| volume | Energiehoeveelheid binnen het geselecteerde interval | kWh |
+| percentage | Benuttingsgraad van de bron ten opzichte van de maximale effectieve capaciteit | Dimensieloze ratio volgens formule en voorbeeld; universele schaal en bereik niet bewezen |
+
+- De gedocumenteerde relatie is capacity = volume / intervalduur in uren. Daaruit volgen factoren 6, 4 en 1 voor respectievelijk 10, 15 en 60 minuten. Dit is geen exacte productievalidatieregel: het openbare tienminutenvoorbeeld toont capacity 438626 en volume 73104 (afgeleid 438624 kW; verschil 2 kW), en SEM-001 toont grotere afwijkingen. Oorzaak en afrondingsregels blijven onbekend; behoud geldig volume en capacity onafhankelijk.
+- De definities geven de relatie maximale effectieve capaciteit = capacity / percentage. Samen met het openbare voorbeeld (percentage circa 0.059684) ondersteunt dit een ratio: bij bevestigde toepasselijkheid correspondeert die waarde met circa 5.9684% voor presentatie. Gebruik dan ratio × 100, uitsluitend op de presentatiegrens; geen conversie op basis van de grootte van de waarde, geen automatische begrenzing tot 0–100%, geen deling door nul en geen afleiding van maximumcapaciteit uit ongeldige of niet-toepasselijke metrieken. De voorbeeldwaarde is geen universele schaalgarantie. Benuttingsgraad is geen aandeel in de totale energiemix.
 
 ## P0: productiecatalogus
 
@@ -73,7 +86,7 @@ De oorspronkelijke index-exportlinks faalden: webtoegang ondersteunt het mediaty
 | id | string | Handleiding toont integer |
 | point, type, activity, classification, granularity, granularitytimezone | IRI-reference string | Valideer verwijzingen en verwachte dimensies |
 | capacity, volume | string | Handleiding toont numerieke waarden; live representatie verifiëren |
-| percentage | number | Schaal blijft open |
+| percentage | number | Ratio sterk ondersteund door definitie, formule en voorbeeld; universele schaal, bereik en toepasselijkheid open |
 | emission | integer of null | Schema-omschrijving CO2/ton versus handleiding en leveranciersbevestiging kg CO₂; schemacorrectie open |
 | emissionfactor | number of null | Handleiding en leveranciersbevestiging kg CO₂/kWh |
 | validfrom, validto, lastupdate | date-time string | UTC voor ValidFrom/ValidTo schriftelijk bevestigd; inclusiviteit, lastupdate-contract en revisies afzonderlijk toetsen |
