@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- Tweetalige zelfstandige Python-packagehandleiding toegevoegd voor lokale wheelinstallatie, offline importcontrole, begrensd gebruiksvoorbeeld en API-beperkingen. Geen runtimewijziging, live test of publicatie.
+
 - AI-gegenereerd dashboardconcept met fictieve waarden toegevoegd aan beide README-versies; geen nieuwe functionaliteit of releaseclaim.
 
 - Uitvoeringsroute geactualiseerd met branchgebonden CI-bewijs van PR #39/#46, vijf actieve alpha-sensoren en drie gereserveerde sensoren, contractafhankelijkheden, native Core-lifecycle, forecast/historie en Platinum-/distributiepoorten. Geen nieuwe implementatie, contractvrijgave of publicatie.
@@ -50,6 +52,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- Added bilingual standalone Python package guides for local wheel installation, offline import check, bounded usage example and API limitations. No runtime change, live test or publication.
 
 - Added an AI-generated dashboard concept with fictional values to both README versions; no new functionality or release claim.
 

@@ -8,6 +8,10 @@ De actuele broncontrole en ontbrekende contractbewijzen staan in [API_REFERENCE.
 
 Bouw lokaal vanuit de repository-root met `uv build --wheel --no-sources packages/ned-api`. De root `uv.lock` blijft leidend voor de gelockte ontwikkeltests; het zelfstandige package declareert een test-extra voor installatie buiten Home Assistant. Gebruik geen productiecredentials. Het lokale LICENSE-bestand is een ongewijzigde kopie van de canonieke repositorylicentie; CI controleert gelijkheid.
 
+## Installatie en gebruik / Installation and usage
+
+[Handleiding Nederlands](../../docs/user/nl/ned-api.md) | [English guide](../../docs/user/en/ned-api.md). Beide beschrijven een afzonderlijke Python-venv, exacte lokaal gebouwde wheel, offline importcontrole, publieke API en een optioneel begrensd voorbeeld. Geen live uitvoering zonder afzonderlijke toestemming; voor Home Assistant geldt de afzonderlijke Core-launcher.
+
 ## Generieke transportlaag
 
 NedTransport leent een vertrouwde certificaatvaliderende aiohttp-sessie en voert GET uit tegen één gevalideerde HTTPS-origin. Standaard ClientTimeout(total=15.0) en maximaal 2 MiB verzamelde responsebytes; dit zijn configureerbare interne ontwerpwaarden, geen NED-limieten. Absolute paden zonder URL-componenten, geen redirects, ssl=True, geen automatische decompressie; vraag identity-encoding aan en wijs andere Content-Encoding af. Geef status en bytes terug als immutable TransportResponse (body niet in repr), zonder statusmapping, JSON-parsing of applicatieretries; vertrouwde callers kunnen requestheaders meegeven en de genormaliseerde media type wordt geretourneerd. Cancellation blijft intact; transportfouten krijgen geschoonde exceptions zonder ruwe exceptionketen. De caller blijft eigenaar van de sessie en levert uitsluitend niet-gevoelige queryparameters. De wire- en TLS-werking, compressiecompatibiliteit en API-contract zijn niet live getest.
