@@ -4,6 +4,12 @@
 
 ### Nederlands
 
+- AI-gegenereerd dashboardconcept met fictieve waarden toegevoegd aan beide README-versies; geen nieuwe functionaliteit of releaseclaim.
+
+- Uitvoeringsroute geactualiseerd met branchgebonden CI-bewijs van PR #39/#46, vijf actieve alpha-sensoren en drie gereserveerde sensoren, contractafhankelijkheden, native Core-lifecycle, forecast/historie en Platinum-/distributiepoorten. Geen nieuwe implementatie, contractvrijgave of publicatie.
+
+- Schriftelijke NED-bevestiging geregistreerd: emission in kg CO₂, emissionfactor in kg CO₂/kWh en ValidFrom/ValidTo altijd UTC. SEM-002 gedeeltelijk opgelost; resterende contractvragen en fasepoorten blijven open. De NED-velddefinities voor capacity, volume en percentage opnieuw gecontroleerd; ratio-interpretatie onderbouwd, universele schaal en SEM-001 blijven open. Ook de API-handleiding opnieuw gecontroleerd voor datumfilters, UTC, collectiewaarden, authenticatie en revisies. Datasetbetekenis, modelherkomst en revisiebeperkingen verduidelijkt. Contractdocumentatie, skills en tweetalige gebruikersdocumentatie gesynchroniseerd; geen runtimewijziging of live API-test.
+
 - 4 december 2026: NED bevestigt (door de eigenaar aangeleverde reactie, 4 december 2026) emission in kg CO₂, emissionfactor in kg CO₂/kWh en validfrom/validto in UTC. De eerder vastgestelde OpenAPI-omschrijving in ton blijft een documentatieafwijking; afronding, mixbetekenis en overige contractvragen blijven open. [Baseline CI 45527511010](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010/job/138914399504) op 93095c8: 205/205 offline tests, 553 statements en 126 branches volledig gedekt, vijf upstream waarschuwingen; alle vier workflows geslaagd. Native wheelinstallatie, hashpreflight, negatieve manifest-/wheelproeven en twee Core-start/stopcycli met minimale localhost-configuratie en verplichte frontend geslaagd; beide omgevingen geaudit zonder bekende kwetsbaarheden. Geen NED-entry of live NED-verzoeken. Volledige default_config, browser, lokale eigenaarstest en publieke installatie blijven onbewezen. Nieuwe documentatierevisies vereisen eigen CI.
 
 - R39-09–12 en CodeRabbit: periodieke polling uitsluitend voor actieve entity-contexten (eerste refresh alle vijf), halfopen 30-minutenvenster, geen herstelmelding zonder vers gesloten kwartier; alle actieve datasets zonder bruikbare waarde geven een updatefout en bij setup een native retry. HTTP asctime-date wordt als UTC verwerkt volgens RFC 9110 §5.6.7. De launcherproef gebruikt een tijdelijke venv met minimale localhost-HTTP-configuratie, geen NED-entry of sleutel; volledige frontend- en eigenaarstest blijven open.
@@ -44,6 +50,12 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- Added an AI-generated dashboard concept with fictional values to both README versions; no new functionality or release claim.
+
+- Updated the implementation roadmap with branch-specific CI evidence for PR #39/#46, five active alpha sensors and three reserved sensors, contract dependencies, native Core lifecycle, forecasts/history and Platinum/distribution gates. No new implementation, contract authorization or publication.
+
+- Recorded written NED confirmation: emission in kg CO₂, emissionfactor in kg CO₂/kWh and ValidFrom/ValidTo always in UTC. SEM-002 partially resolved; remaining contract questions and phase gates stay open. Rechecked NED field definitions for capacity, volume and percentage; ratio interpretation supported, universal scale and SEM-001 remain unresolved. Also rechecked the API manual for date filters, UTC, collection values, authentication and revisions. Clarified dataset meaning, model provenance and revision limitations. Contract documentation, skills and bilingual user documentation synchronized; no runtime change or live API test.
 
 - 4 December 2026: NED confirms (supplier reply supplied by the owner, 4 December 2026) emission in kg CO₂, emissionfactor in kg CO₂/kWh and validfrom/validto in UTC. The previously observed OpenAPI description in tonnes remains a documentation discrepancy; rounding, mix semantics and other contract questions remain open. [Baseline CI 45527511010](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010/job/138914399504) on 93095c8: 205/205 offline tests, all 553 statements and 126 branches covered, five upstream warnings; all four workflows passed. Native wheel installation, hash preflight, negative manifest/wheel checks and two Core start/stop cycles with minimal localhost configuration and mandatory frontend passed; both environments audited without known vulnerabilities. No NED entry or live NED requests. Full default_config, browser, local owner testing and public installation remain unverified. New documentation revisions require their own CI.
 

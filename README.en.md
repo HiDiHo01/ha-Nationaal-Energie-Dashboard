@@ -16,6 +16,12 @@ Review remediation R39-01–08: status-first error handling, Retry-After, per-at
 
 R39-09–12 and CodeRabbit: periodic polling only for active entity contexts (first refresh all five), half-open 30-minute freshness window, no recovery message without a fresh closed quarter; all active datasets lacking usable readings fail the update and trigger native setup retry. HTTP asctime-date is interpreted as UTC per RFC 9110 section 5.6.7. The launcher probe passed on 93095c8 with a temporary venv and minimal localhost HTTP configuration, no NED entry or key; full default_config, browser and owner testing remain open.
 
+## Dashboard concept
+
+![AI-generated concept illustration of the NED dashboard in Home Assistant](docs/images/home-assistant-dashboard-concept.png)
+
+*Concept illustration with fictional values, charts and example entity IDs; not a screenshot of a working integration. The displayed CO₂ forecast, estimated renewable share and other planned features remain subject to the [integration plan](docs/INTEGRATION_PLAN.md) and contract validation.*
+
 ## Energy data
 
 According to the source description, the NED API provides the data below. The tested national P0 quarter-hour queries have been validated for structure and coverage; further contract and measurement semantics validation remains pending. Integration support is not implemented yet.
@@ -30,7 +36,7 @@ According to the source description, the NED API provides the data below. The te
 | Historical data | Available from 2016 for selected energy sources |
 | Forecasts | Up to one week ahead for selected datasets |
 
-Depending on the dataset, available intervals include 10 minutes, 15 minutes, one hour, one day, one month or one year. The NED manual describes power (kW), interval energy (kWh), CO₂ emissions (kg) and emission factors (kg CO₂/kWh). NED confirms (supplier reply supplied by the owner, 4 December 2026) emission in kg CO₂, emissionfactor in kg CO₂/kWh and validfrom/validto in UTC. The previously observed OpenAPI description in tonnes remains a documentation discrepancy; rounding, mix semantics and other contract questions remain open. Power and energy cannot always be derived exactly from each other. Local daily totals are intended to be calculated from fully validated UTC quarter-hour intervals; API daily aggregates remain excluded while the calendar discrepancies are unresolved. See the [contract investigation](docs/API_REFERENCE.md).
+Depending on the dataset, available intervals include 10 minutes, 15 minutes, one hour, one day, one month or one year. The NED manual describes power (kW), interval energy (kWh), CO₂ emissions (kg) and emission factors (kg CO₂/kWh). NED has confirmed in writing that emissions are in kg CO₂, emission factors are in kg CO₂/kWh, and ValidFrom/ValidTo are always in UTC (recorded on 4 December 2026). The previously retrieved OpenAPI description incorrectly specifies tonnes; schema correction and other measurement semantics remain unresolved. Power and energy cannot always be derived exactly from each other. National solar generation includes self-consumption, national electricity demand includes distribution losses, and current offshore data may temporarily contain forecast values. Local daily totals are intended to be calculated from fully validated UTC quarter-hour intervals; API daily aggregates remain excluded while the calendar discrepancies are unresolved. See the [contract investigation](docs/API_REFERENCE.md).
 
 ## Planned functionality
 
@@ -83,7 +89,7 @@ The integration and user guides will support Dutch and English, using Home Assis
 
 ## Roadmap
 
-See the [prioritized backlog](docs/BACKLOG.md) for outstanding settings, dependencies and acceptance criteria.
+See the [implementation roadmap in the integration plan](docs/INTEGRATION_PLAN.md#0-uitvoeringsroute-vanaf-4-december-2026) and the [prioritized backlog](docs/BACKLOG.md). First review, combined CI and a separate local alpha trial; then full contract acceptance, additional sensors, forecasts/history, Platinum evidence and distribution only after authorization. The checklist below covers full phase acceptance.
 
 - [x] Establish the repository structure and development guidelines.
 - [ ] Implement the NED API client and data models.

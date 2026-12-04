@@ -16,6 +16,12 @@ Reviewherstel R39-01–08: status-first foutafhandeling, Retry-After, budget per
 
 R39-09–12 en CodeRabbit: periodieke polling uitsluitend voor actieve entity-contexten (eerste refresh alle vijf), halfopen 30-minutenvenster, geen herstelmelding zonder vers gesloten kwartier; alle actieve datasets zonder bruikbare waarde geven een updatefout en bij setup een native retry. HTTP asctime-date wordt als UTC verwerkt volgens RFC 9110 §5.6.7. De launcherproef op 93095c8 is geslaagd met een tijdelijke venv en minimale localhost-HTTP-configuratie, zonder NED-entry of sleutel; volledige default_config, browser en eigenaarstest blijven open.
 
+## Dashboardconcept
+
+![AI-gegenereerde conceptweergave van het NED-dashboard in Home Assistant](docs/images/home-assistant-dashboard-concept.png)
+
+*Conceptillustratie met fictieve waarden, grafieken en voorbeeld-entity-ID's; geen screenshot van een werkende integratie. De afgebeelde CO₂-voorspelling, het geschatte hernieuwbare aandeel en andere geplande onderdelen blijven afhankelijk van het [integratieplan](docs/INTEGRATION_PLAN.md) en de contractvalidatie.*
+
 ## Energiedata
 
 De NED API biedt volgens de bronbeschrijving onder meer de volgende gegevens. De geteste nationale P0-kwartierqueries zijn gevalideerd op structuur en dekking; verdere contract- en meetsemantiekvalidatie blijft open. Ondersteuning door de integratie moet nog worden geïmplementeerd.
@@ -30,7 +36,7 @@ De NED API biedt volgens de bronbeschrijving onder meer de volgende gegevens. De
 | Historische gegevens | Voor bepaalde energiedragers beschikbaar vanaf 2016 |
 | Voorspellingen | Voor geselecteerde datasets tot een week vooruit |
 
-Afhankelijk van de dataset zijn intervallen van 10 minuten, 15 minuten, een uur, een dag, een maand of een jaar beschikbaar. De NED-handleiding noemt vermogen (kW), intervalenergie (kWh), CO₂-emissies (kg) en emissiefactoren (kg CO₂/kWh). NED bevestigt (door de eigenaar aangeleverde reactie, 4 december 2026) emission in kg CO₂, emissionfactor in kg CO₂/kWh en validfrom/validto in UTC. De eerder vastgestelde OpenAPI-omschrijving in ton blijft een documentatieafwijking; afronding, mixbetekenis en overige contractvragen blijven open. Vermogen en energie zijn niet altijd exact onderling afleidbaar. Voor lokale dagtotalen is aggregatie uit volledig gevalideerde UTC-kwartieren beoogd; API-dagaggregaten blijven uitgesloten zolang de kalenderafwijkingen openstaan. Zie het [contractonderzoek](docs/API_REFERENCE.md).
+Afhankelijk van de dataset zijn intervallen van 10 minuten, 15 minuten, een uur, een dag, een maand of een jaar beschikbaar. De NED-handleiding noemt vermogen (kW), intervalenergie (kWh), CO₂-emissies (kg) en emissiefactoren (kg CO₂/kWh). NED heeft schriftelijk bevestigd dat emissies in kg CO₂, emissiefactoren in kg CO₂/kWh en ValidFrom/ValidTo altijd in UTC worden geleverd (geregistreerd op 4 december 2026). De eerder opgehaalde OpenAPI-beschrijving noemt ten onrechte ton; correctie van het schema en overige meetsemantiek blijven open. Vermogen en energie zijn niet altijd exact onderling afleidbaar. Nationale zonneproductie omvat eigen gebruik, nationale elektriciteitsvraag omvat distributieverliezen en actuele offshoredata kunnen tijdelijk uit voorspellingen bestaan. Voor lokale dagtotalen is aggregatie uit volledig gevalideerde UTC-kwartieren beoogd; API-dagaggregaten blijven uitgesloten zolang de kalenderafwijkingen openstaan. Zie het [contractonderzoek](docs/API_REFERENCE.md).
 
 ## Beoogde functionaliteit
 
@@ -83,7 +89,7 @@ De integratie en gebruikershandleidingen worden in het Nederlands en Engels ontw
 
 ## Roadmap
 
-Zie de [geprioriteerde backlog](docs/BACKLOG.md) voor openstaande instellingen, afhankelijkheden en acceptatiecriteria.
+Zie de [uitvoeringsroute in het integratieplan](docs/INTEGRATION_PLAN.md#0-uitvoeringsroute-vanaf-4-december-2026) en de [geprioriteerde backlog](docs/BACKLOG.md). Eerst review, gecombineerde CI en afzonderlijke lokale alpha-proef; daarna volledige contractacceptatie, aanvullende sensoren, forecast/historie, Platinum-bewijs en pas na toestemming distributie. De checklist hieronder betreft volledige faseacceptatie.
 
 - [x] Repositorystructuur en ontwikkelrichtlijnen vastleggen.
 - [ ] NED API-client en datamodellen implementeren.
