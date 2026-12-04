@@ -110,7 +110,7 @@ Actuele broncontrole en openstaande verificatiepunten: [API_REFERENCE.md](API_RE
 | API-versie | v1 |
 | Gedocumenteerde rate limit | 200 requests per 5 minuten |
 
-Bronnen: [API-handleiding](https://ned.nl/nl/handleiding-api), [Swagger](https://api.ned.nl/v1). Bevestig tevens de scope van de rate limit (API-key, account of andere beperking).
+Bronnen: [API-handleiding](https://ned.nl/nl/handleiding-api), [Swagger](https://api.ned.nl/v1). De persoonlijke sleutel is volgens de handleiding aan account en naam gekoppeld; dit bepaalt niet de rate-limit-scope. Bevestig die scope (API-key, account of andere beperking).
 
 ### 3.2 Primair endpoint
 
@@ -131,7 +131,7 @@ GET https://api.ned.nl/v1/utilizations
 | validfrom[after] | Begin zoekinterval; inclusiviteit verifiëren |
 | validfrom[strictly_before] | Exclusief einde zoekinterval |
 
-Centraliseer samenstelling en validatie van parameters in de client; entities bouwen geen requests.
+De handleiding documenteert YYYY-MM-DD voor de vier validfrom-filters en ondersteuning voor collectiewaarden; de OpenAPI-export bevat arrayvarianten. Behoud enkelvoudige, begrensde queries totdat de precieze grenssemantiek, collectie-encoding en datasetcombinaties zijn gevalideerd. Centraliseer samenstelling en validatie van parameters in de client; entities bouwen geen requests.
 
 ### 3.4 Classificaties
 
@@ -153,6 +153,7 @@ Historie wordt geselecteerd met een historisch datuminterval, niet als aparte cl
 | 5 | STORAGE_IN |
 | 6 | STORAGE_OUT |
 | 7 | STORAGE |
+| 8 | STORAGE_FLOW (gedocumenteerd, niet vrijgegeven) |
 
 ### 3.6 Granulariteit
 
@@ -708,7 +709,7 @@ from datetime import datetime, timezone
 now = datetime.now(timezone.utc)
 ```
 
-Onderscheid UTC-tijdstempels, Home Assistant-gebruikerstijdzone, querytijdzone en response-tijdzone. NED bevestigt schriftelijk dat ValidFrom en ValidTo altijd UTC zijn ([contractregistratie](API_REFERENCE.md#leveranciersverduidelijking)); dit bevestigt niet de kalendergrenzen, inclusiviteit, tijdzone-ID's of lastupdate. De [live-observaties](API_REFERENCE.md#vervolgobservaties-tijdzones--24-november-2026) bevestigen voor nationale historische zonne-energie dat querytijdzone 1 bij kwartierdata records met ID 0 en correcte Nederlandse 23-, 24- en 25-uurskalendergrenzen geeft. Houd beide tijdzoneconcepten gescheiden. De gerichte live-dagprobe bevestigt voor 25 oktober 2026 een NL-daginterval van 24 in plaats van 25 uur, met een correct begin en een einde 3600 s te vroeg (TZ-002). Voor 22 november 2026 retourneert de UTC-dagquery één interval van 24 uur, maar beide grenzen liggen 82800 s te laat (TZ-003). Zie [run 45478763623](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45478763623/job/138745945524) en de contractreferentie; de oorzaken en meetsemantiek zijn niet vastgesteld. Gebruik API-dagaggregaten niet voor berekeningen zolang deze afwijkingen (TZ-002/TZ-003) niet zijn opgehelderd. Baseer Nederlandse kalenderberekeningen op volledig gevalideerde kwartierintervallen en bevestigde meetsemantiek; pas upstream-tijdstempels niet stilzwijgend aan. Andere datasets en granulariteiten blijven afzonderlijk te verifiëren.
+Onderscheid UTC-tijdstempels, Home Assistant-gebruikerstijdzone, querytijdzone en response-tijdzone. NED bevestigt schriftelijk dat ValidFrom en ValidTo altijd UTC zijn ([contractregistratie](API_REFERENCE.md#leveranciersverduidelijking)); de handleiding documenteert daarnaast UTC voor alle geretourneerde datetimes, inclusief het getoonde lastupdate-voorbeeld. Dit bevestigt niet de kalendergrenzen, inclusiviteit, tijdzone-ID's of revisiesemantiek. De [live-observaties](API_REFERENCE.md#vervolgobservaties-tijdzones--24-november-2026) bevestigen voor nationale historische zonne-energie dat querytijdzone 1 bij kwartierdata records met ID 0 en correcte Nederlandse 23-, 24- en 25-uurskalendergrenzen geeft. Houd beide tijdzoneconcepten gescheiden. De gerichte live-dagprobe bevestigt voor 25 oktober 2026 een NL-daginterval van 24 in plaats van 25 uur, met een correct begin en een einde 3600 s te vroeg (TZ-002). Voor 22 november 2026 retourneert de UTC-dagquery één interval van 24 uur, maar beide grenzen liggen 82800 s te laat (TZ-003). Zie [run 45478763623](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45478763623/job/138745945524) en de contractreferentie; de oorzaken en meetsemantiek zijn niet vastgesteld. Gebruik API-dagaggregaten niet voor berekeningen zolang deze afwijkingen (TZ-002/TZ-003) niet zijn opgehelderd. Baseer Nederlandse kalenderberekeningen op volledig gevalideerde kwartierintervallen en bevestigde meetsemantiek; pas upstream-tijdstempels niet stilzwijgend aan. Andere datasets en granulariteiten blijven afzonderlijk te verifiëren.
 
 ### Vastgelegd implementatiebesluit: lokale kalenderaggregatie uit UTC-kwartierdata
 
