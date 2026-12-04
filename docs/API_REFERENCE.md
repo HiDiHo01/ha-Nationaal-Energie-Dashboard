@@ -1,6 +1,6 @@
 # NED API — contractonderzoek
 
-Peildatum: 25 november 2026. Status: openbare documentatie en machineleesbaar schema gecontroleerd; eerste geauthenticeerde waarnemingen geslaagd; volledige contractvalidatie blijft open (BL-003).
+Peildatum: 4 december 2026. Status: openbare documentatie en machineleesbaar schema gecontroleerd op 24/25 november; handleiding en definities opnieuw geraadpleegd op 4 december; eerste geauthenticeerde waarnemingen geslaagd; gedeeltelijke schriftelijke leveranciersbevestiging geregistreerd. Volledige contractvalidatie blijft open (BL-003).
 
 ## Primaire bronnen
 
@@ -18,20 +18,34 @@ Gebruik de productiebronnen; de acceptatieomgeving kan achterlopen. Documentatie
 | Onderdeel | Waarde |
 | --- | --- |
 | Methode / endpoint | GET https://api.ned.nl/v1/utilizations |
-| Authenticatie | Header X-AUTH-TOKEN per verzoek |
+| Authenticatie | Header X-AUTH-TOKEN per verzoek; persoonlijke sleutel gekoppeld aan account en naam |
 | Accept | application/ld+json |
+| Authorisation | Parameterlijst noemt True; geen bewijs dat deze parameter nodig is voor /utilizations |
 | Gedocumenteerde limiet | 200 verzoeken / 5 minuten |
 | Classificatie | 1 forecast, 2 current |
 | Granulariteit | 3/4/5/6/7/8 = 10 min / 15 min / uur / dag / maand / jaar |
-| Activiteit | 1 opwek, 2 verbruik, 3 import, 4 export, 5 opslag-in, 6 opslag-uit, 7 opslag |
-| Point | 0 NL; 1–12 provincies |
-| Datumfilters | validfrom[after], validfrom[strictly_before] (ook before en strictly_after gedocumenteerd) |
+| Activiteit | 1 opwek, 2 verbruik, 3 import, 4 export, 5 opslag-in, 6 opslag-uit, 7 opslag, 8 Storage Flow (gedocumenteerd; niet gevalideerd) |
+| Point | 0 NL; 1–12 provincies; 14 offshore; 28–31 en 33–36 windparken (historische/actuele beschikbaarheid niet afgeleid uit de lijst) |
+| Datumfilters | validfrom[after], validfrom[strictly_before], validfrom[before], validfrom[strictly_after]; gedocumenteerd datumformaat YYYY-MM-DD |
 
-Querydimensies: point, type, granularity, granularitytimezone, classification, activity en datumfilters. Begin met één dataset per verzoek; collectiefilters en exacte grenzen nog toetsen.
+Querydimensies: point, type, granularity, granularitytimezone, classification, activity en datumfilters. De handleiding noemt ook collectiewaarden; de bestaande OpenAPI-export beschrijft arrayfilters. Begin met één dataset per verzoek; exacte collectie-encoding, ondersteunde combinaties en grenssemantiek nog toetsen. Gebruik uitsluitend de productie-origin api.ned.nl; de oude netanders.io-endpoint is volgens de handleiding buiten gebruik. De handleiding noemt meerdere uitvoerformaten; JSON-LD blijft het gekozen clientcontract. Een accountgebonden sleutel bewijst niet dat het requestbudget per account of sleutel wordt geteld. De openbare voorbeelden zijn illustratief: kopieer geen redirectgedrag, onbeperkte time-outs of ruwe response-logging naar de client. Behoud de vaste HTTPS-origin, uitgeschakelde redirects, begrensde time-outs en geredigeerde foutcontext.
 
-De handleiding geeft tegenstrijdige tijdzone-informatie: 0 = UTC, 1 = Europe/Amsterdam, maar het voorbeeld toont een request met 1 en een record met 0. De handleiding vermeldt dat dag/maand/jaar 1 vereisen. Live-observaties hieronder bevestigen voor nationale historische zonne-energie dat kwartierdata met querytijdzone 1 records met tijdzone-ID 0 en correcte Nederlandse kalendergrenzen levert. Ook levert daggranulariteit met querytijdzone 0 een record op, in strijd met de verwachte beperking. De gerichte dagprobe hieronder heeft beide grensafwijkingen gemeten; oorzaken en meetsemantiek blijven open.
+De handleiding specificeert 0 = UTC en 1 = Europe/Amsterdam voor de interpretatie van querydatums; alle geretourneerde datetimes zijn volgens de handleiding UTC (het voorbeeld bevat ook lastupdate met UTC-offset). Het voorbeeld noemt tijdzone 1 echter UTC, in strijd met die beschrijving. Het verschil tussen query-ID 1 en record-ID 0 in het voorbeeld is op zichzelf geen tijdstempelfout. De handleiding vermeldt dat dag/maand/jaar 1 vereisen. Live-observaties hieronder bevestigen voor nationale historische zonne-energie dat kwartierdata met querytijdzone 1 records met tijdzone-ID 0 en correcte Nederlandse kalendergrenzen levert. Ook levert daggranulariteit met querytijdzone 0 een record op, in strijd met de verwachte beperking. De gerichte dagprobe hieronder heeft beide grensafwijkingen gemeten; oorzaken en meetsemantiek blijven open.
 
-Velden volgens de handleiding: capacity (naar uurwaarde omgerekende capaciteit in kW), volume (intervalenergie in kWh), emission (kg volgens handleiding, ton volgens OpenAPI; formele eenheid onbevestigd, zie SEM-002), emissionfactor (kg/kWh volgens handleiding), percentage (benuttingsgraad), validfrom, validto, lastupdate. De getoonde percentagewaarde lijkt een ratio; bewijs schaal en bereik vóór conversie. Het documentatievoorbeeld is geen geldige volledige JSON-response. Null, afwezigheid en nul niet gelijkstellen zonder contractbewijs.
+Velden volgens de handleiding: capacity (naar uurwaarde omgerekende capaciteit in kW), volume (intervalenergie in kWh), emission (kg CO₂), emissionfactor (kg CO₂/kWh), percentage (benuttingsgraad), validfrom, validto, lastupdate. NED heeft beide CO₂-eenheden en UTC voor ValidFrom/ValidTo schriftelijk bevestigd; zie [leveranciersverduidelijking](#leveranciersverduidelijking). De eerder opgehaalde OpenAPI-omschrijving noemt ten onrechte ton; een schemacorrectie is niet aangetoond. De definitie van percentage als benuttingsgraad, de bijbehorende formule en het API-voorbeeld ondersteunen een dimensieloze ratio; universele schaal, bereik en toepasselijkheid blijven te verifiëren. Zie [velddefinities](#velddefinities-en-presentatie). Het documentatievoorbeeld is geen geldige volledige JSON-response. De handleiding vermeldt dat de emissie nul is wanneer geen emissiefactor wordt opgegeven. Dit is documentatie over meetsemantiek, geen garantie over JSON-representatie of bewijs van een echte nulmeting op niet-toepasselijke datasets. Het voorbeeld laat beide emissiewaarden zonder geldige JSON-waarde zien. Null, afwezigheid en nul niet gelijkstellen zonder datasetafhankelijk contractbewijs.
+
+## Velddefinities en presentatie
+
+Broncontrole 4 december 2026: de door NED aangewezen [kolomdefinities](https://ned.nl/nl/definities) en [API-handleiding](https://ned.nl/nl/handleiding-api). Dit is documentatiebewijs, geen nieuwe geauthenticeerde observatie.
+
+| Veld | Gedocumenteerde betekenis | Eenheid |
+| --- | --- | --- |
+| capacity | Naar uurwaarde omgerekend intervalvermogen | kW |
+| volume | Energiehoeveelheid binnen het geselecteerde interval | kWh |
+| percentage | Benuttingsgraad van de bron ten opzichte van de maximale effectieve capaciteit | Dimensieloze ratio volgens formule en voorbeeld; universele schaal en bereik niet bewezen |
+
+- De gedocumenteerde relatie is capacity = volume / intervalduur in uren. Daaruit volgen factoren 6, 4 en 1 voor respectievelijk 10, 15 en 60 minuten. Dit is geen exacte productievalidatieregel: het openbare tienminutenvoorbeeld toont capacity 438626 en volume 73104 (afgeleid 438624 kW; verschil 2 kW), en SEM-001 toont grotere afwijkingen. Oorzaak en afrondingsregels blijven onbekend; behoud geldig volume en capacity onafhankelijk.
+- De definities geven de relatie maximale effectieve capaciteit = capacity / percentage. Samen met het openbare voorbeeld (percentage circa 0.059684) ondersteunt dit een ratio: bij bevestigde toepasselijkheid correspondeert die waarde met circa 5.9684% voor presentatie. Gebruik dan ratio × 100, uitsluitend op de presentatiegrens; geen conversie op basis van de grootte van de waarde, geen automatische begrenzing tot 0–100%, geen deling door nul en geen afleiding van maximumcapaciteit uit ongeldige of niet-toepasselijke metrieken. De voorbeeldwaarde is geen universele schaalgarantie. Benuttingsgraad is geen aandeel in de totale energiemix.
 
 ## P0: productiecatalogus
 
@@ -46,6 +60,20 @@ Alle onderstaande typen zijn gedocumenteerd voor historie, current en forecast; 
 | 59 | 2 | 0 | 4–8 | Elektriciteitsverbruik |
 
 Begin met point=0, granularity=4; forecast/current afzonderlijk. CO₂-productie-intensiteit gebruikt dezelfde dataset 27 als productiecijfers, niet huishoudelijk verbruik. ID 55 betreft lokale distributiebedrijven, niet uitsluitend huishoudens.
+
+### Datasetsemantiek en herkomst
+
+De [NED-definities](https://ned.nl/nl/definities), opnieuw gecontroleerd op 4 december 2026, verduidelijken de volgende eigenschappen. Dit zijn bronbeschrijvingen, geen nieuwe runtimegaranties.
+
+| Dataset | Gedocumenteerde betekenis en beperking |
+| --- | --- |
+| 1 — Wind | Landwind omvat ook turbines op binnenwateren; modeldata. |
+| 2 — Solar | Totale zonne-elektriciteitsproductie, inclusief eigen gebruik achter de meter; modeldata, geen netto teruglevering. |
+| 51 — WindOffshoreC | Forecast uit een model; current gebaseerd op ENTSO-E-metingen, met tijdelijke forecastvervanging wanneer metingen ontbreken. |
+| 27 / activity 1 — ElectricityMix | CO₂-intensiteit van elektriciteitsproductie. Dezelfde type-ID met activity 3/4 betreft grensoverschrijdende elektriciteitsstromen; dit is geen equivalente dataset. |
+| 59 — ElectricityLoad | Nationale elektriciteitsvraag inclusief distributieverliezen; niet gelijk aan huishoudelijk eindverbruik. |
+
+Geografische ID's zijn datasetafhankelijk. De definities noemen bijvoorbeeld 37–41 voor grensoverschrijdende elektriciteit (type 27, activity 3/4) en 42–81 voor gasstromen (type 28). Dit is aanvullende documentatie, geen uitbreiding van P0, gevalideerde combinaties of productieondersteuning. Beschouw current nooit automatisch als gemeten; een recordgebonden indicator voor meet- of modelherkomst blijft te bevestigen.
 
 ### Relevante wijzigingen
 
@@ -73,10 +101,10 @@ De oorspronkelijke index-exportlinks faalden: webtoegang ondersteunt het mediaty
 | id | string | Handleiding toont integer |
 | point, type, activity, classification, granularity, granularitytimezone | IRI-reference string | Valideer verwijzingen en verwachte dimensies |
 | capacity, volume | string | Handleiding toont numerieke waarden; live representatie verifiëren |
-| percentage | number | Schaal blijft open |
-| emission | integer of null | Schema-omschrijving CO2/ton versus handleiding kg; eenheid niet bevestigd |
-| emissionfactor | number of null | Handleiding kg/kWh |
-| validfrom, validto, lastupdate | date-time string | UTC, inclusiviteit en revisies live toetsen |
+| percentage | number | Ratio sterk ondersteund door definitie, formule en voorbeeld; universele schaal, bereik en toepasselijkheid open |
+| emission | integer of null | Schema-omschrijving CO2/ton versus handleiding en leveranciersbevestiging kg CO₂; schemacorrectie open |
+| emissionfactor | number of null | Handleiding en leveranciersbevestiging kg CO₂/kWh |
+| validfrom, validto, lastupdate | date-time string | UTC voor geretourneerde datetimes gedocumenteerd; ValidFrom/ValidTo ook schriftelijk bevestigd; inclusiviteit, lastupdate-validatie en revisies afzonderlijk toetsen |
 
 De schemaomschrijvingen voor activity, classification en granularity lijken achter te lopen op de productiehandleiding/catalogus. Gebruik geen verouderde beperkingen als feit. Voor deze collectie noemt het schema alleen HTTP 200 en 403; betekenis van 401/403, 429 en Retry-After blijft open. Geen opzettelijke fout- of belastingtests tegen productie.
 
@@ -158,7 +186,7 @@ TZ-002: het interval begint correct maar eindigt een uur te vroeg. Dit bewijst g
 
 ## Meetsemantiek: broncontrole en bestaande loganalyse — 24 november 2026
 
-De officiële [definities](https://ned.nl/nl/definities) bevestigen intervalvolume en de naar uurwaarde omgerekende capaciteit; voor 15 minuten geldt capacity = 4 × volume. De [handleiding](https://ned.nl/nl/handleiding-api) noemt kW, kWh, kg en kg/kWh. De benuttingsformule (capacity gedeeld door percentage geeft maximale effectieve capaciteit) ondersteunt een eenheidsloze ratio, evenals de voorbeeldwaarde en live tellingen; exacte schaal, toepasselijkheid, afronding en bereik blijven te verifiëren. De OpenAPI-omschrijving van emission in ton is tegenstrijdig met de handleiding in kg. Geen automatische kg/ton-conversie zonder bevestiging.
+De officiële [definities](https://ned.nl/nl/definities) bevestigen intervalvolume en de naar uurwaarde omgerekende capaciteit; voor 15 minuten geldt capacity = 4 × volume. De [handleiding](https://ned.nl/nl/handleiding-api) noemt kW, kWh, kg en kg/kWh. De benuttingsformule (capacity gedeeld door percentage geeft maximale effectieve capaciteit) ondersteunt een eenheidsloze ratio, evenals de voorbeeldwaarde en live tellingen; exacte schaal, toepasselijkheid, afronding en bereik blijven te verifiëren. De OpenAPI-omschrijving van emission in ton is tegenstrijdig met de handleiding in kg. Latere leveranciersbevestiging (geregistreerd op 4 december): kg CO₂ is de bronunit. Geen automatische kg/ton-detectie of -conversie.
 
 Heranalyse van [live-job 138729707092](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45474134929/job/138729707092): tien nationale P0-responses van 96 records plus twee pagina's van 48 voor de herhaalde historische zonquery (1056 ontvangen records, niet 1056 unieke intervallen). Alle vijf metrieken hebben nul ontbrekende, null of negatieve waarden. Percentage is nooit boven één. In de tien primaire responses:
 
@@ -180,7 +208,7 @@ Nieuwe opt-in scope met zes afzonderlijke nationale UTC-kwartierqueries, page 1,
 - Alleen type 27: bij positieve volume, factor en emission toets emission versus volume × emissionfactor (kg) en emission × 1000 versus hetzelfde product (tonhypothese); tel overeenstemming binnen 1% relatieve afwijking, geen overeenstemming, niet-positieve en niet-beschikbare waarden. De 1%-band is uitsluitend een diagnostische keuze; geen unitgarantie of acceptatiegrens. Geen afleiding uit nulwaarden of vergelijking voor niet-ondersteunde datasets.
 - Bestaande metriek-, veldtype-, dimensie-, paginering- en intervaldekkingcontroles blijven behouden. De nieuwe uitvoer bevat alleen categorieaantallen; geen ruwe waarden, ratio's, residuals of identifiers. Een geslaagde workflow betekent alleen structurele contractobservatie; de semantische tellingen moeten apart worden beoordeeld.
 
-[Eerste Baseline CI van PR #21](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45484642366/job/138766646265): offline maintenance-tests, Ruff-lint, Pylint, strict mypy, documentatievalidatie en dependency-audit geslaagd op de gelockte baseline. Alleen Ruff-format faalde op scripts/test_ned_contract_extended.py:269 (assertEqual-aanroep over drie regels); exact de CI-formatterdiff toegepast, zonder testlogica te veranderen. [Herstelcommit 4a0bca6](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/commit/4a0bca648e68e50587a62f1d951df098cd50d0be); [herhaalde Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45485551617/job/138769838010) geslaagd, inclusief Ruff-format, Ruff-lint, offline maintenance-tests, Pylint, strict mypy, documentatie, synthetische runtime-wheelproef en audit. Regressie vastgelegd in de [kwaliteitsverificatieskill](../.agents/skills/ha-quality-verification/SKILL.md). De probe is na merge van PR #21 live uitgevoerd; zie resultaten hieronder. Leveranciersverduidelijking blijft vereist voor emission-eenheid/afronding, percentage-schaal en niet-toepasselijke waarden, TZ-002/TZ-003, revisies, forecastgrenzen en fout-/ratelimitsemantiek. Geen nieuwe live-aanvragen zonder expliciete autorisatie.
+[Eerste Baseline CI van PR #21](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45484642366/job/138766646265): offline maintenance-tests, Ruff-lint, Pylint, strict mypy, documentatievalidatie en dependency-audit geslaagd op de gelockte baseline. Alleen Ruff-format faalde op scripts/test_ned_contract_extended.py:269 (assertEqual-aanroep over drie regels); exact de CI-formatterdiff toegepast, zonder testlogica te veranderen. [Herstelcommit 4a0bca6](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/commit/4a0bca648e68e50587a62f1d951df098cd50d0be); [herhaalde Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45485551617/job/138769838010) geslaagd, inclusief Ruff-format, Ruff-lint, offline maintenance-tests, Pylint, strict mypy, documentatie, synthetische runtime-wheelproef en audit. Regressie vastgelegd in de [kwaliteitsverificatieskill](../.agents/skills/ha-quality-verification/SKILL.md). De probe is na merge van PR #21 live uitgevoerd; zie resultaten hieronder. Op dat moment bleef leveranciersverduidelijking vereist voor emission-eenheid/afronding, percentage-schaal en niet-toepasselijke waarden, TZ-002/TZ-003, revisies, forecastgrenzen en fout-/ratelimitsemantiek. Geen nieuwe live-aanvragen zonder expliciete autorisatie.
 
 ### Live-resultaat scope semantics — 24 november 2026
 
@@ -203,7 +231,7 @@ SEM-001: de gedocumenteerde exacte relatie is weerlegd als universele recordrege
 | Current | 96 | 0 | 0 | 0 | 0 |
 | Forecast | 96 | 0 | 0 | 0 | 0 |
 
-SEM-002: alle 192 positieve vergelijkingen ondersteunen emission in kg bij de gedocumenteerde volume-eenheid kWh en emissionfactor kg/kWh; geen enkele ondersteunt ton. Sterk runtimebewijs voor de twee geteste type 27-queries, overeenkomstig de handleiding. De formele OpenAPI-tegenstrijdigheid en afronding blijven open; geen automatische kg/ton-detectie of tolerantie als productiecontract. De 1%-band is diagnostisch. Percentage-schaal, niet-toepasselijkheid, revisies, volledige forecasthorizon en foutsemantiek blijven open. Geen nieuwe live-aanvragen nodig voor registratie.
+SEM-002: alle 192 positieve vergelijkingen ondersteunen emission in kg bij de gedocumenteerde volume-eenheid kWh en emissionfactor kg/kWh; geen enkele ondersteunt ton. Sterk runtimebewijs voor de twee geteste type 27-queries, overeenkomstig de handleiding. De eenheid is inmiddels schriftelijk bevestigd (kg CO₂); de correctie van de OpenAPI-omschrijving, afronding, exacte formule en toepasselijkheid blijven open. Geen automatische kg/ton-detectie of tolerantie als productiecontract. De 1%-band is diagnostisch. Percentage-schaal, niet-toepasselijkheid, revisies, volledige forecasthorizon en foutsemantiek blijven open. Geen nieuwe live-aanvragen nodig voor registratie.
 
 ## Handmatige bereikbaarheidsdiagnostiek — 24/25 november 2026
 
@@ -254,7 +282,18 @@ De gerapporteerde vorm bevestigt bereikbaarheid en toegang voor de uitgevoerde v
 
 ## Leveranciersverduidelijking
 
-Het [conceptverzoek aan NED](NED_CONTRACT_QUESTIONS.md) bundelt SEM-001, SEM-002, TZ-001/002/003 en de resterende contractvragen. Status: verzending per e-mail op 24 november 2026 door eigenaar bevestigd; in afwachting van leveranciersantwoord. Geen nieuwe live-observatie. De verzonden tekst en aflevering zijn niet onafhankelijk gecontroleerd. De officiële [handleiding](https://ned.nl/nl/handleiding-api) bevestigt bovendien dat lastupdate kan wijzigen door herberekening zonder wijziging van de intervalwaarde; behandel een gewijzigde timestamp niet automatisch als gewijzigde energie-inhoud. Stabiele revisiesleutel, selectievolgorde, verwijdering en herkomst blijven te bevestigen.
+Het [conceptverzoek aan NED](NED_CONTRACT_QUESTIONS.md) bundelt SEM-001, SEM-002, TZ-001/002/003 en de resterende contractvragen. Verzending per e-mail op 24 november 2026 door de eigenaar bevestigd. Op 4 december 2026 heeft de eigenaar een schriftelijke reactie van NED aangeleverd. De oorspronkelijke verzenddatum van de reactie, mailheaders en aflevering zijn niet onafhankelijk gecontroleerd; de registratie betreft de geschoonde inhoud, geen nieuwe live-observatie. NED verwijst voor capacity, volume en percentage naar de [definities](https://ned.nl/nl/definities) en voor overige vragen naar de [handleiding](https://ned.nl/nl/handleiding-api); bij resterende onduidelijkheden biedt NED doorgeleiding naar het IT-team aan. De officiële [handleiding](https://ned.nl/nl/handleiding-api) bevestigt bovendien dat lastupdate kan wijzigen door herberekening zonder wijziging van de intervalwaarde; behandel een gewijzigde timestamp niet automatisch als gewijzigde energie-inhoud. De genoemde triggers zijn wijzigingen in brondata, modelparameters of het model, zowel periodiek als handmatig. Stabiele revisiesleutel, selectievolgorde, verwijdering en herkomst blijven te bevestigen.
+
+
+### Schriftelijk bevestigde contracteigenschappen — geregistreerd 4 december 2026
+
+| Eigenschap | Leveranciersbevestiging | Implementatiegevolg |
+| --- | --- | --- |
+| emission | kg CO₂ | Bewaar bronwaarde in kg; geen factor 1000 vanwege de oude OpenAPI-omschrijving in ton. |
+| emissionfactor | kg CO₂/kWh | Bewaar bronwaarde in kg/kWh; geplande presentatie in g/kWh gebruikt factor 1000. |
+| ValidFrom / ValidTo | Altijd UTC | Behandel tijdstempels als UTC; valideer formaat, timezone-awareness en intervalgrenzen afzonderlijk. Querytijdzone en recordtijdzone-ID blijven onafhankelijke concepten. |
+
+SEM-002 is **gedeeltelijk opgelost**: de eenheden zijn bevestigd, niet de formule, precisie, afronding, emissiemix, veldbeschikbaarheid of schemawijziging. De 192 eerdere positieve type-27-vergelijkingen blijven begrensd empirisch bewijs en de 1%-band blijft diagnostisch. De schriftelijke UTC-bevestiging beperkt zich tot ValidFrom/ValidTo; de handleiding documenteert breder UTC voor geretourneerde datetimes, met een UTC-voorbeeld voor lastupdate. Inclusiviteit, tijdzone-ID's, kalenderdekking, DST, dagaggregaties en de revisiesemantiek blijven afzonderlijk te toetsen. TZ-001 blijft een begrensde observatie; TZ-002/TZ-003 en SEM-001 blijven open. Percentage-schaal, null/nul, revisies, forecastdekking, foutcodes, pagineringsstabiliteit en rate-limit-scope/Retry-After blijven onbevestigd. Zie [opvolging per vraag](NED_CONTRACT_QUESTIONS.md). Geen fasevrijgave, nieuwe live-probe of productie-implementatie.
 
 ## Openstaande verificatie
 
@@ -266,7 +305,8 @@ Het [conceptverzoek aan NED](NED_CONTRACT_QUESTIONS.md) bundelt SEM-001, SEM-002
 - [x] Gerichte dagprobe uitgevoerd: TZ-002/TZ-003 reproduceerbaar aangetoond voor de twee vaste queries; geen bewijs van correct contractgedrag.
 - [ ] Verklaar TZ-002/TZ-003 met leveranciersinformatie; verifieer lege resultaten, overige datumfilters en dagaggregatiesemantiek.
 - [x] Gerichte scope semantics uitgevoerd en beoordeeld: 576 records, 32 afwijkingen buiten 3 kW, 192 kg-hypotheseovereenkomsten.
-- [ ] Verklaar SEM-001 en bevestig SEM-002 formeel, afronding, null versus nul, percentage-schaal, volledige forecastdekking en revisies.
+- [x] Schriftelijke bevestiging van emission (kg CO₂), emissionfactor (kg CO₂/kWh) en UTC voor ValidFrom/ValidTo geregistreerd.
+- [ ] Verklaar SEM-001; verduidelijk resterende SEM-002-vragen (formule, emissiemix, precisie, afronding en schemacorrectie), null versus nul, percentage-schaal, volledige forecastdekking en revisies.
 - [ ] Bevestig authenticatie-/autorisatiefouten, rate-limit-scope en Retry-After indien gedocumenteerd of normaal waargenomen. Geen opzettelijke limietoverschrijding.
 - [ ] Leg geschoonde fixtures en concrete verificatieresultaten vast; onderscheid synthetische tests van live bewijs.
 

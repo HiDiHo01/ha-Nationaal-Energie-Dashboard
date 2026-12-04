@@ -3,12 +3,12 @@
 De technische baseline staat in [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md), hoofdstukken 4–11.
 
 - Home Assistant-entiteiten lezen getypeerde coordinator-snapshots.
-- Current en forecast hebben afzonderlijke coordinators; historie is on-demand.
+- Current en forecast hebben afzonderlijke coordinators; historie is on-demand. De beperkte alpha maakt alleen de currentcoordinator aan; forecast en historie zijn gepland.
 - De zelfstandige NED-library beheert HTTP, authenticatie, parsing en requestbudget.
 - De runtime gebruikt een geïnjecteerde aiohttp-sessie.
 - De Marketplace installeert één integratiemap; Home Assistant installeert de zelfstandige library als exact gepinde wheel via manifest requirements (ADR-003).
 
-Status: ontwerp, nog niet geïmplementeerd.
+Status 4 december 2026: generieke async transportbasis op main; native lokale alpha met vijf power-sensoren in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39), nog niet gemerged. Zie [uitvoeringsroute](INTEGRATION_PLAN.md#0-uitvoeringsroute-vanaf-4-december-2026) voor afhankelijkheden en bewijs. Geen publieke release of volledige faseacceptatie.
 
 ## Architectuurbesluiten (ADR's)
 

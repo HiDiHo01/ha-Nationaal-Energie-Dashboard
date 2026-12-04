@@ -1,6 +1,6 @@
 # NED API — verzoek om contractverduidelijking
 
-Datum: 24 november 2026. Backlog: BL-003. Status: verzending per e-mail op 24 november 2026 door de eigenaar bevestigd; in afwachting van leveranciersantwoord. Contactkanaal: [NED contact](https://ned.nl/nl/contact). De daadwerkelijke verzonden tekst en aflevering zijn niet onafhankelijk gecontroleerd. Geen API-key, accountgegevens, ruwe payloads of recordidentifiers delen. De [contractreferentie](API_REFERENCE.md) bevat de onderzoeksdetails en blijft de canonieke bron.
+Datum: 24 november 2026. Backlog: BL-003. Status: verzending per e-mail op 24 november 2026 door de eigenaar bevestigd; gedeeltelijk antwoord geregistreerd op 4 december 2026; technische vervolgvragen open. Contactkanaal: [NED contact](https://ned.nl/nl/contact). De daadwerkelijke verzonden tekst en aflevering zijn niet onafhankelijk gecontroleerd. Geen API-key, accountgegevens, ruwe payloads of recordidentifiers delen. De [contractreferentie](API_REFERENCE.md) bevat de onderzoeksdetails en blijft de canonieke bron.
 
 ## Vastgelegd conceptbericht
 
@@ -26,6 +26,20 @@ Met vriendelijke groet,
 ## Interne opvolging
 
 - Bronnen: [handleiding](https://ned.nl/nl/handleiding-api), [definities](https://ned.nl/nl/definities), [OpenAPI](https://api.ned.nl/v1), [semantiekprobe](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45486109474/job/138771818423), [dagprobe](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45478763623/job/138745945524).
-- 2026-11-24: eigenaar bevestigt verzending per e-mail. Geen leveranciersantwoord ontvangen. Sluit geen afwijking en verwijder geen acceptatievoorwaarde op basis van de verzending.
+- 2026-11-24: eigenaar bevestigt verzending per e-mail; op dat moment nog geen antwoord. Sluit geen afwijking en verwijder geen acceptatievoorwaarde op basis van de verzending.
+- 2026-12-04: eigenaar levert een schriftelijke NED-reactie aan. De CO₂-eenheden en UTC voor ValidFrom/ValidTo zijn bevestigd. Voor overige vragen verwijst NED naar de definities en handleiding en biedt doorgeleiding naar het IT-team aan. Reactiedatum en headers zijn niet aangeleverd. Geen volledige e-mail, persoonsgegevens of contactmetadata opgeslagen. Zie de [canonieke contractregistratie](API_REFERENCE.md#leveranciersverduidelijking).
 - Registreer na ontvangst per vraag bron, datum, toepasselijke dataset, bevestigde garantie en resterende onzekerheid in API_REFERENCE.md; actualiseer plan, backlog en skills en maak waar nodig geschoonde synthetische regressietests.
 - Geen identieke nieuwe live-probe. Alleen een concrete nieuwe hypothese met afzonderlijke autorisatie, veilige credentials en begrensd requestbudget.
+
+## Technische opvolging na de reactie
+
+| Vraag | Status | Nog te verduidelijken |
+| --- | --- | --- |
+| SEM-001 | Open; betekenis en eenheden gedocumenteerd | Verklaar afwijkingen van de gedocumenteerde vermogensrelatie, precisie, afronding en leidend veld. |
+| SEM-002 | Gedeeltelijk bevestigd | Emission in kg CO₂ en emissionfactor in kg CO₂/kWh bevestigd; exacte formule, afronding, emissiemix, toepasselijkheid en correctie OpenAPI blijven open. |
+| TZ-001/002/003 | Gedeeltelijke algemene tijdstempelbevestiging | ValidFrom/ValidTo altijd UTC; query-/recordtijdzone-ID's, daggrenzen, DST, filters en volume blijven open. |
+| Datakwaliteit en percentage | Gedeeltelijk documentatiebewijs | Definitie en formule ondersteunen ratio; handleiding beschrijft nul emissie zonder opgegeven factor. Bevestig universele schaal, bereik, datasetondersteuning en de werkelijke representatie van afwezig, null, nul en niet-toepasselijk. |
+| Datumfilters, forecast en revisies | Gedeeltelijk documentatiebewijs | YYYY-MM-DD en vier filtermodi gedocumenteerd; lastupdate kan wijzigen zonder inhoudelijke wijziging. Inclusiviteit, dekking, horizon, vertraging, revisiesleutel, volgorde en een recordgebonden indicator voor gemeten/model/forecastvervangende current-waarden blijven open. |
+| Transport | Gedeeltelijk documentatiebewijs | Limiet 200/5 minuten en persoonlijke accountgebonden sleutel gedocumenteerd; authenticatie-/autorisatiefouten, rate-limit-scope, Retry-After en pagineringsstabiliteit blijven open. |
+
+Vraag uitsluitend de resterende punten aan het IT-team; herhaal de bevestigde eenheids- en UTC-vragen niet. Geen vervolgbericht verzonden vanuit deze repositorywijziging. BL-003 en alle bestaande fasepoorten blijven open.
