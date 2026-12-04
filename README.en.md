@@ -8,7 +8,13 @@ Gain insight into energy data and make informed choices using historical, curren
 
 This project develops a custom integration for [Home Assistant](https://www.home-assistant.io/) using the [Nationaal Energie Dashboard (NED)](https://ned.nl/) API. The goal is to make Dutch energy data available to Home Assistant sensors, dashboards and automations.
 
-> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. No working integration or installable release is available yet.
+> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. No installable integration is available on main. A limited local alpha with five national power sensors is under development in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39); no public release.
+
+## Dashboard concept
+
+![AI-generated concept illustration of the NED dashboard in Home Assistant](docs/images/home-assistant-dashboard-concept.png)
+
+*Concept illustration with fictional values, charts and example entity IDs; not a screenshot of a working integration. The displayed CO₂ forecast, estimated renewable share and other planned features remain subject to the [integration plan](docs/INTEGRATION_PLAN.md) and contract validation.*
 
 ## Energy data
 
@@ -24,7 +30,7 @@ According to the source description, the NED API provides the data below. The te
 | Historical data | Available from 2016 for selected energy sources |
 | Forecasts | Up to one week ahead for selected datasets |
 
-Depending on the dataset, available intervals include 10 minutes, 15 minutes, one hour, one day, one month or one year. The NED manual describes power (kW), interval energy (kWh), CO₂ emissions (kg) and emission factors (kg CO₂/kWh). However, the OpenAPI description specifies tonnes for emissions; the examined type-27 quarter-hour records support kg, but the formal unit remains unconfirmed. Power and energy cannot always be derived exactly from each other. Local daily totals are intended to be calculated from fully validated UTC quarter-hour intervals; API daily aggregates remain excluded while the calendar discrepancies are unresolved. See the [contract investigation](docs/API_REFERENCE.md).
+Depending on the dataset, available intervals include 10 minutes, 15 minutes, one hour, one day, one month or one year. The NED manual describes power (kW), interval energy (kWh), CO₂ emissions (kg) and emission factors (kg CO₂/kWh). NED has confirmed in writing that emissions are in kg CO₂, emission factors are in kg CO₂/kWh, and ValidFrom/ValidTo are always in UTC (recorded on 4 December 2026). The previously retrieved OpenAPI description incorrectly specifies tonnes; schema correction and other measurement semantics remain unresolved. Power and energy cannot always be derived exactly from each other. National solar generation includes self-consumption, national electricity demand includes distribution losses, and current offshore data may temporarily contain forecast values. Local daily totals are intended to be calculated from fully validated UTC quarter-hour intervals; API daily aggregates remain excluded while the calendar discrepancies are unresolved. See the [contract investigation](docs/API_REFERENCE.md).
 
 ## Planned functionality
 
@@ -73,7 +79,7 @@ The integration and user guides will support Dutch and English, using Home Assis
 
 ## Roadmap
 
-See the [prioritized backlog](docs/BACKLOG.md) for outstanding settings, dependencies and acceptance criteria.
+See the [implementation roadmap in the integration plan](docs/INTEGRATION_PLAN.md#0-uitvoeringsroute-vanaf-4-december-2026) and the [prioritized backlog](docs/BACKLOG.md). First review, combined CI and a separate local alpha trial; then full contract acceptance, additional sensors, forecasts/history, Platinum evidence and distribution only after authorization. The checklist below covers full phase acceptance.
 
 - [x] Establish the repository structure and development guidelines.
 - [ ] Implement the NED API client and data models.
