@@ -10,6 +10,12 @@ This project develops a custom integration for [Home Assistant](https://www.home
 
 > **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. No installable integration is available on main. A limited local alpha with five national power sensors is under development in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39); no public release.
 
+## Dashboard concept
+
+![AI-generated concept illustration of the NED dashboard in Home Assistant](docs/images/home-assistant-dashboard-concept.png)
+
+*Concept illustration with fictional values, charts and example entity IDs; not a screenshot of a working integration. The displayed CO₂ forecast, estimated renewable share and other planned features remain subject to the [integration plan](docs/INTEGRATION_PLAN.md) and contract validation.*
+
 ## Energy data
 
 According to the source description, the NED API provides the data below. The tested national P0 quarter-hour queries have been validated for structure and coverage; further contract and measurement semantics validation remains pending. Integration support is not implemented yet.

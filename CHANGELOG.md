@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- AI-gegenereerd dashboardconcept met fictieve waarden toegevoegd aan beide README-versies; geen nieuwe functionaliteit of releaseclaim.
+
 - Uitvoeringsroute geactualiseerd met branchgebonden CI-bewijs van PR #39/#46, vijf actieve alpha-sensoren en drie gereserveerde sensoren, contractafhankelijkheden, native Core-lifecycle, forecast/historie en Platinum-/distributiepoorten. Geen nieuwe implementatie, contractvrijgave of publicatie.
 
 - Schriftelijke NED-bevestiging geregistreerd: emission in kg CO₂, emissionfactor in kg CO₂/kWh en ValidFrom/ValidTo altijd UTC. SEM-002 gedeeltelijk opgelost; resterende contractvragen en fasepoorten blijven open. De NED-velddefinities voor capacity, volume en percentage opnieuw gecontroleerd; ratio-interpretatie onderbouwd, universele schaal en SEM-001 blijven open. Ook de API-handleiding opnieuw gecontroleerd voor datumfilters, UTC, collectiewaarden, authenticatie en revisies. Datasetbetekenis, modelherkomst en revisiebeperkingen verduidelijkt. Contractdocumentatie, skills en tweetalige gebruikersdocumentatie gesynchroniseerd; geen runtimewijziging of live API-test.
@@ -34,6 +36,8 @@
 - Nog geen installeerbare integratie, daadwerkelijke integratievertalingen of publieke release.
 
 ### English
+
+- Added an AI-generated dashboard concept with fictional values to both README versions; no new functionality or release claim.
 
 - Updated the implementation roadmap with branch-specific CI evidence for PR #39/#46, five active alpha sensors and three reserved sensors, contract dependencies, native Core lifecycle, forecasts/history and Platinum/distribution gates. No new implementation, contract authorization or publication.
 
