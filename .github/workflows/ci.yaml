@@ -143,6 +143,7 @@ jobs:
         run: |
           if [[ -x .venv/bin/pip-audit ]]; then
             uv run --no-sync pip-audit
+            uv run --no-sync pip-audit --require-hashes -r tools/pypi-validation/requirements.txt
           else
             echo '::error::Dependency audit not possible: development installation incomplete.'
             exit 1

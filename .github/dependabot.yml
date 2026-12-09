@@ -45,6 +45,15 @@ updates:
       timezone: Europe/Amsterdam
     open-pull-requests-limit: 5
 
+  # Release toolchain is hash-locked and requires manual review.
+  - package-ecosystem: pip
+    directory: /tools/pypi-validation
+    schedule:
+      interval: daily
+      time: "08:50"
+      timezone: Europe/Amsterdam
+    open-pull-requests-limit: 5
+
   - package-ecosystem: pre-commit
     directory: /
     schedule:

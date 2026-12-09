@@ -43,3 +43,5 @@ Behoud gescheiden venvs; de ontwikkellock is niet de upstream startup-lock. Geen
 ## PyPI Trusted Publishing
 
 Volg [de canonieke publicatieprocedure](../../../docs/PYPI_PUBLICATION.md): scheid build/autoriseer/upload, bind de toestemming aan exacte main-SHA en versie, verifieer de actuele verplichte main-CI, gebruik een beschermd owner-reviewed environment en controleer de geregistreerde approval vóór de OIDC-publishaction. Alleen de publicatiejob krijgt id-token: write; geen permanent token of automatische upload. Test de echte poort offline met synthetische API-antwoorden en houd naam/eigendom, native OIDC en publieke installatie onbewezen tot werkelijk geautoriseerd bewijs.
+
+PyPI-review: repositoryvariabelen zijn gesnapshot bij queueing; hercontroleer een actuele SHA-intrekkingsref, laatste CI-pogingen op run_started_at, naamstatus en owner-ID/manifesthash na deployment-goedkeuring. Gebruik alleen de exacte artifactallowlist en een hash-gelockte release-toolchain; [procedure](../../../docs/PYPI_PUBLICATION.md). Geen Administration-rechten voor read-only environment-GET's. Test de werkelijke inline workflowblokken, niet een tweede implementatie.

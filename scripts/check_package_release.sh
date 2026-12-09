@@ -15,11 +15,32 @@ unset PYTHONPATH PYTHONHOME VIRTUAL_ENV UV_PROJECT_ENVIRONMENT
 export UV_PYTHON_DOWNLOADS=never
 
 cmp LICENSE packages/ned-api/LICENSE
-mkdir -p "$out/dist"
-# uv builds the sdist first and builds the wheel from that sdist.
-uv build --no-sources --no-create-gitignore --out-dir "$out/dist" packages/ned-api
+git diff --quiet HEAD --
+# Build only tracked files; no local untracked data can enter either distribution.
+git archive HEAD packages/ned-api | tar -x -C "$work"
+source_package="$work/packages/ned-api"
+uv venv --python "$(command -v python)" "$work/tools"
+tool_python="$work/tools/bin/python"
+uv pip install --python "$tool_python" --require-hashes --only-binary :all: --no-deps \
+    --requirement tools/pypi-validation/requirements.txt
+uv pip check --python "$tool_python"
+"$tool_python" -I - "$source_package/pyproject.toml" <<'PY'
+import sys
+import tomllib
+from importlib.metadata import version
+from pathlib import Path
 
-python - "$out" <<'PY'
+project = tomllib.loads(Path(sys.argv[1]).read_text())
+assert project["build-system"]["requires"] == [f'uv_build=={version("uv-build")}']
+assert version("twine") == "6.2.0"
+print("Hash-locked build backend and Twine versions verified.")
+PY
+mkdir -p "$out/dist"
+# The fresh tool venv is hash-verified above. The build itself uses no index.
+uv build --offline --no-build-isolation --python "$tool_python" --no-sources \
+    --no-create-gitignore --out-dir "$out/dist" "$source_package"
+
+python - "$out" "$source_package" <<'PY'
 import email
 import json
 import re
@@ -30,7 +51,7 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 out = Path(sys.argv[1])
-package = Path("packages/ned-api")
+package = Path(sys.argv[2])
 project = tomllib.loads((package / "pyproject.toml").read_text())["project"]
 version = project["version"]
 manifest = json.loads(
@@ -79,17 +100,21 @@ def safe_path(name):
 
 sources = {
     path.relative_to(package / "src").as_posix(): path.read_bytes()
-    for path in (package / "src" / "ned_api").iterdir()
-    if path.suffix == ".py" or path.name == "py.typed"
+    for path in (package / "src" / "ned_api").rglob("*")
+    if path.is_file()
 }
 assert "ned_api/py.typed" in sources
 with ZipFile(wheel) as archive:
     names = archive.namelist()
     assert len(names) == len(set(names)) and all(map(safe_path, names))
     dist_info = f"{stem}.dist-info"
-    assert all(
-        name.startswith(("ned_api/", dist_info + "/")) for name in names
-    )
+    expected = set(sources) | {
+        f"{dist_info}/METADATA",
+        f"{dist_info}/WHEEL",
+        f"{dist_info}/RECORD",
+        f"{dist_info}/licenses/LICENSE",
+    }
+    assert {name for name in names if not name.endswith("/")} == expected, "Unexpected wheel member"
     check_metadata(archive.read(f"{dist_info}/METADATA"))
     assert archive.read(f"{dist_info}/licenses/LICENSE") == (package / "LICENSE").read_bytes()
     for name, content in sources.items():
@@ -105,6 +130,9 @@ with tarfile.open(sdist, "r:gz") as archive:
     )
     names = [member.name for member in members]
     assert len(names) == len(set(names))
+    expected = {f"{stem}/{name}" for name in ("LICENSE", "README.md", "pyproject.toml", "PKG-INFO")}
+    expected |= {f"{stem}/src/{name}" for name in sources}
+    assert {member.name for member in members if member.isfile()} == expected, "Unexpected sdist member"
     def read(name):
         stream = archive.extractfile(f"{stem}/{name}")
         assert stream is not None
@@ -122,9 +150,8 @@ with tarfile.open(sdist, "r:gz") as archive:
 print(f"Validated wheel and sdist metadata, license, README and typed source: {version}")
 PY
 
-# Separate validation tool, pinned directly; never invoke twine upload.
-uv tool run --python "$(command -v python)" --from twine==6.2.0 \
-    twine check --strict "$out"/dist/*
+# Use only the hash-locked validator; never invoke twine upload.
+"$tool_python" -I -m twine check --strict "$out"/dist/*
 
 version=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
 wheel="$out/dist/ned_api-$version-py3-none-any.whl"
