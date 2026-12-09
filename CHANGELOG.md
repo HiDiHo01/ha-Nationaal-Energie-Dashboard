@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- PyPI-publicatievoorbereiding voor de zelfstandige ned-api-alpha: wheel/sdist-metadata, README, licentie, onafhankelijke installatie en gesloten Trusted Publishing-workflow. Geen upload, runtimewijziging of fasevrijgave.
+
 - Tweetalige zelfstandige Python-packagehandleiding toegevoegd voor lokale wheelinstallatie, offline importcontrole, begrensd gebruiksvoorbeeld en API-beperkingen. Geen runtimewijziging, live test of publicatie.
 
 - AI-gegenereerd dashboardconcept met fictieve waarden toegevoegd aan beide README-versies; geen nieuwe functionaliteit of releaseclaim.
@@ -52,6 +54,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- Prepared PyPI publishing for the independent ned-api alpha: wheel/sdist metadata, README, license, isolated installation and a closed Trusted Publishing workflow. No upload, runtime change or phase acceptance.
 
 - Added bilingual standalone Python package guides for local wheel installation, offline import check, bounded usage example and API limitations. No runtime change, live test or publication.
 

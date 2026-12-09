@@ -39,3 +39,7 @@ De [herhaalde CI 45526697569](https://github.com/HiDiHo01/ha-Nationaal-Energie-D
 [Baseline CI 45527511010](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010/job/138914399504) op 93095c8: 205/205 offline tests, 553 statements en 126 branches volledig gedekt, vijf upstream waarschuwingen; alle vier workflows geslaagd. Native wheelinstallatie, hashpreflight, negatieve manifest-/wheelproeven en twee Core-start/stopcycli met minimale localhost-configuratie en verplichte frontend geslaagd; beide omgevingen geaudit zonder bekende kwetsbaarheden. Geen NED-entry of live NED-verzoeken. Volledige default_config, browser, lokale eigenaarstest en publieke installatie blijven onbewezen. Nieuwe documentatierevisies vereisen eigen CI.
 
 Behoud gescheiden venvs; de ontwikkellock is niet de upstream startup-lock. Geen versoepeling van constraints, audits of offline launcher.
+
+## PyPI Trusted Publishing
+
+Volg [de canonieke publicatieprocedure](../../../docs/PYPI_PUBLICATION.md): scheid build/autoriseer/upload, bind de toestemming aan exacte main-SHA en versie, verifieer de actuele verplichte main-CI, gebruik een beschermd owner-reviewed environment en controleer de geregistreerde approval vóór de OIDC-publishaction. Alleen de publicatiejob krijgt id-token: write; geen permanent token of automatische upload. Test de echte poort offline met synthetische API-antwoorden en houd naam/eigendom, native OIDC en publieke installatie onbewezen tot werkelijk geautoriseerd bewijs.

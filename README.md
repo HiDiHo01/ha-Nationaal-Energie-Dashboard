@@ -66,7 +66,7 @@ Het beoogde API-basisadres is `https://api.ned.nl/v1`. Deel API-sleutels nooit v
 
 [Lokale alpha-test (uitsluitend aparte Core-testomgeving)](docs/user/nl/alpha-test.md).
 
-Gebruik buiten Home Assistant de [zelfstandige Python-packagehandleiding](docs/user/nl/ned-api.md): lokale wheel, offline importcontrole en begrensd voorbeeld. Geen PyPI-release.
+Gebruik buiten Home Assistant de [zelfstandige Python-packagehandleiding](docs/user/nl/ned-api.md): lokale wheel, offline importcontrole en begrensd voorbeeld. Geen PyPI-release. De [publicatievoorbereiding](docs/PYPI_PUBLICATION.md) wijzigt de bestaande lokale installatie of fasepoorten niet.
 
 **Minimale Home Assistant Core-versie: 2026.11.3.** Per nieuwe integratierelease wordt de nieuwste stabiele Core-release als minimum gehanteerd. Oudere Core-versies en prereleases hoeven niet ondersteund te worden. De actuele baseline is een ontwikkeldoel, nog geen geteste compatibiliteitsclaim.
 
