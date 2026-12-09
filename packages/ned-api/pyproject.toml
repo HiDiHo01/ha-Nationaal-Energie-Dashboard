@@ -10,6 +10,14 @@ readme = "README.md"
 requires-python = ">=3.14.2"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
+keywords = ["energy", "netherlands", "ned", "asyncio"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
 dependencies = ["aiohttp>=3.14.5,<4", "yarl>=1.25.1,<2"]
 
 [project.optional-dependencies]

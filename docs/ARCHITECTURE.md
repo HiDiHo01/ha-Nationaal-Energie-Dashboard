@@ -46,6 +46,8 @@ Deze registratie legt besluit, onderbouwing en bewijs vast. Het integratieplan b
 
 - Aanvullende fase-1-validatie: de [native runtimeproef](../scripts/check_runtime_distribution.sh) omvat nu ook de daadwerkelijke API-wheel naast de synthetische wheel. [PR #35 Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45502356362/job/138828614103) op 26db739 slaagt op Core 2026.11.3/Python 3.14.10: native installatie van beide wheels, geïsoleerde typed import, sessie-injectie, behoud van alle bestaande distributieversies en uv pip check (165 packages). Werkelijke wheel ned_api-0.0.0-py3-none-any.whl, SHA256 ebf07c57fe9d9e2a427fa660b9dbebcae11d73013c77c0ff5e321b55cff9303c voor deze build. 54 API-tests geslaagd, 70 statements en 18 branches volledig gedekt, dependency-audit zonder bekende kwetsbaarheden. PR #35 gemerged op main 6f0abe9a42b6a800a2d3d32d94ba913d120e59c2. Volledige integratie- en releasevalidatie blijft open.
 
+Aanvullende uitvoering ADR-003 (9 december 2026): [packagevoorbereiding en Trusted Publishing](PYPI_PUBLICATION.md) met gescheiden build, autorisatie en uploadjob, expliciete eigenaar-SHA/review en geen automatische publicatie. Bestaande installatiemethode, versiepin, fasepoorten en openstaande productievalidatie blijven ongewijzigd.
+
 ### Aanvullend bewijs voor ADR-001 — 9 december 2026
 
 NED bevestigt UTC-responsevelden, tijdzone-ID 0/1, 23/24/25-uursdagen en halfopen geldigheid. Zie [contractregistratie](API_REFERENCE.md#leveranciersverduidelijking). Dit bevestigt het beoogde contract, niet het herstel van de historische dagaggregatie-afwijkingen. ADR-001 en fasepoorten blijven ongewijzigd.

@@ -4,6 +4,10 @@
 
 ### Nederlands
 
+- Beveiligingsreview PyPI: actuele intrekkingsref, hervalidatie van CI en naamstatus, numerieke eigenaar-ID, hashgebonden deployment-goedkeuring, strikte artifactallowlist en hash-gelockte buildtoolchain. Geen publicatie of fasevrijgave.
+
+- PyPI-publicatievoorbereiding voor de zelfstandige ned-api-alpha: wheel/sdist-metadata, README, licentie, onafhankelijke installatie en gesloten Trusted Publishing-workflow. Geen upload, runtimewijziging of fasevrijgave.
+
 - 9 december 2026: aanvullende schriftelijke NED-contractbevestiging (percentage, directe CO₂-formule en factor 0/null, UTC/DST, halfopen intervallen, uuractualisatie zonder SLA, revisies en quota). Offline contractdiagnostiek en regressies uitgebreid; vijf actieve sensoren, requestbudget en fasepoorten ongewijzigd. Geen nieuwe live-probe of release.
 
 - Tweetalige zelfstandige Python-packagehandleiding toegevoegd voor lokale wheelinstallatie, offline importcontrole, begrensd gebruiksvoorbeeld en API-beperkingen. Geen runtimewijziging, live test of publicatie.
@@ -54,6 +58,10 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- PyPI security review: live revocation ref, CI and name revalidation, numeric owner ID, hash-bound deployment approval, strict artifact allowlist and hash-locked build tooling. No publication or phase acceptance.
+
+- Prepared PyPI publishing for the independent ned-api alpha: wheel/sdist metadata, README, license, isolated installation and a closed Trusted Publishing workflow. No upload, runtime change or phase acceptance.
 
 - 9 December 2026: additional written NED contract confirmation (percentage, direct CO₂ formula and zero/null factor, UTC/DST, half-open intervals, hourly refresh without SLA, revisions and quota). Offline contract diagnostics and regression cases extended; five active sensors, request budget and phase gates unchanged. No new live probe or release.
 

@@ -66,7 +66,7 @@ The intended API base URL is https://api.ned.nl/v1. Never disclose API keys in G
 
 [Local alpha test (separate Core test environment only)](docs/user/en/alpha-test.md).
 
-For use outside Home Assistant, see the [standalone Python package guide](docs/user/en/ned-api.md): local wheel, offline import check and bounded example. No PyPI release.
+For use outside Home Assistant, see the [standalone Python package guide](docs/user/en/ned-api.md): local wheel, offline import check and bounded example. No PyPI release. [Publication preparation](docs/PYPI_PUBLICATION.md) does not change the existing local installation or phase gates.
 
 **Minimum Home Assistant Core version: 2026.11.3.** Each new integration release targets the latest stable Core release as its minimum. Older releases and prereleases need not be supported. The current baseline is a development target, not a tested runtime compatibility claim.
 
