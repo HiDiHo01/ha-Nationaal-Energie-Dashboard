@@ -46,22 +46,11 @@ jobs:
           enable-cache: false
       - name: Validate release gate offline
         run: bash scripts/test_pypi_gate.sh
-      - name: Build and verify candidate
-        id: candidate
-        shell: bash
-        run: |
-          bash scripts/check_package_release.sh "$RUNNER_TEMP/ned-package"
-          version=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "artifact_name=ned-api-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-          echo "manifest_sha=$(sha256sum "$RUNNER_TEMP/ned-package/SHA256SUMS" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
-          cat "$RUNNER_TEMP/ned-package/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
       - name: Inspect public PyPI name (read only)
         id: name
-        env:
-          PACKAGE_VERSION: ${{ steps.candidate.outputs.version }}
         shell: bash
         run: |
+          PACKAGE_VERSION=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
           response="$RUNNER_TEMP/pypi-name.json"
           status=unknown
           if code=$(curl --silent --show-error --max-time 20 --max-filesize 2097152 \
@@ -85,6 +74,16 @@ jobs:
           echo "status=$status" >> "$GITHUB_OUTPUT"
           echo "PyPI public name status: $status (ownership not established)" >> "$GITHUB_STEP_SUMMARY"
           echo "PyPI public name status: $status (ownership not established)"
+      - name: Build and verify candidate
+        id: candidate
+        shell: bash
+        run: |
+          bash scripts/check_package_release.sh "$RUNNER_TEMP/ned-package"
+          version=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=ned-api-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "manifest_sha=$(sha256sum "$RUNNER_TEMP/ned-package/SHA256SUMS" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/ned-package/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain approved dispatch candidate
         if: >-
           github.event_name == 'workflow_dispatch' && inputs.publish &&

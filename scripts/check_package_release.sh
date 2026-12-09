@@ -110,8 +110,12 @@ with tarfile.open(sdist, "r:gz") as archive:
         assert stream is not None
         return stream.read()
     check_metadata(read("PKG-INFO"))
-    for name in ("LICENSE", "README.md", "pyproject.toml"):
-        assert read(name) == (package / name).read_bytes()
+    for name in ("LICENSE", "README.md"):
+        assert read(name) == (package / name).read_bytes(), f"sdist {name} differs"
+    # The backend may serialize TOML differently; require identical parsed metadata.
+    source_config = tomllib.loads((package / "pyproject.toml").read_text())
+    archive_config = tomllib.loads(read("pyproject.toml").decode("utf-8"))
+    assert source_config == archive_config, "sdist pyproject.toml semantics differ"
     for name, content in sources.items():
         assert read(f"src/{name}") == content
 
