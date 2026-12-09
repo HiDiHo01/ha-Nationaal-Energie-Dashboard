@@ -132,7 +132,8 @@ with tarfile.open(sdist, "r:gz") as archive:
     assert len(names) == len(set(names))
     expected = {f"{stem}/{name}" for name in ("LICENSE", "README.md", "pyproject.toml", "PKG-INFO")}
     expected |= {f"{stem}/src/{name}" for name in sources}
-    assert {member.name for member in members if member.isfile()} == expected, "Unexpected sdist member"
+    actual = {member.name for member in members if member.isfile()}
+    assert actual == expected, f"Unexpected sdist members: extra={sorted(actual - expected)}, missing={sorted(expected - actual)}"
     def read(name):
         stream = archive.extractfile(f"{stem}/{name}")
         assert stream is not None
