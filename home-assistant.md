@@ -8,7 +8,7 @@ Initiële referentie: 24 november 2026. De repositorybaseline staat in AGENTS.md
 
 ## 2. Upstreamversies en API-onderzoek
 
-- Gebruik de nieuwste stabiele Core-release bij een nieuwe integratierelease; volg de bijbehorende Python-generatie en exacte ontwikkelpin volgens AGENTS.md. Controleer de [stablefeed](https://version.home-assistant.io/stable.json), officiële release-informatie en de betreffende [Core-tag](https://github.com/home-assistant/core/tags).
+- Ontwikkel altijd voor de nieuwste officieel stabiele Core-release volgens [AGENTS.md §4.1–4.2](AGENTS.md#41-home-assistant-versiebeleid). Controleer vóór iedere ontwikkeltaak en vóór oplevering de [stablefeed](https://version.home-assistant.io/stable.json), officiële release-informatie en de betreffende [Core-tag](https://github.com/home-assistant/core/tags). Bij afwijking volgt eerst de gecontroleerde Core/Python/testplugin-upgrade met eigen CI- en runtimebewijs; bij blokkades geen onbewezen compatibiliteitsclaim.
 - Controleer bij iedere API-wijziging de signatures, returntypes, async-contracten, deprecations en upstream-tests van de vastgelegde Core-versie. Gebruik de actuele officiële documentatie; blogposts of voorbeelden kunnen op een andere versie slaan.
 - Leg breaking changes, benodigde migraties en regressietests vast. Introduceer geen next-Python-syntax zolang de productieversie die niet ondersteunt.
 

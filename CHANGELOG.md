@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- Verplichte ontwikkelregel: altijd ontwikkelen voor de nieuwste officieel stabiele Home Assistant Core-release, met baselinecontrole vóór iedere ontwikkeltaak en oplevering, gecontroleerde gekoppelde upgrades en behoud van alle kwaliteits- en publicatiepoorten.
+
 - Kandidaatbaseline Home Assistant Core en pytest-homeassistant 2026.12.1; Python 3.14.10 en minimum 3.14.2 ongewijzigd. Nieuwe lock- en volledige CI-validatie vereist; geen release of fasevrijgave.
 
 - Beveiligingsreview PyPI: actuele intrekkingsref, hervalidatie van CI en naamstatus, numerieke eigenaar-ID, hashgebonden deployment-goedkeuring, strikte artifactallowlist en hash-gelockte buildtoolchain. Geen publicatie of fasevrijgave.
@@ -60,6 +62,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- Mandatory development rule: always target the latest officially stable Home Assistant Core release, checking the baseline before every development task and delivery, upgrading coupled dependencies under review, and retaining all quality and publication gates.
 
 - Candidate baseline Home Assistant Core and pytest-homeassistant 2026.12.1; Python 3.14.10 and minimum 3.14.2 unchanged. New lock and full CI validation required; no release or phase acceptance.
 
