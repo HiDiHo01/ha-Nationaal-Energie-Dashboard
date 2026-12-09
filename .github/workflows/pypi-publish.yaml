@@ -1,0 +1,167 @@
+name: Package release preparation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Request an explicitly authorized PyPI publication
+        type: boolean
+        default: false
+      expected_sha:
+        description: Full approved main commit SHA (required to publish)
+        type: string
+        required: false
+      expected_version:
+        description: Approved package version (required to publish)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON_DOWNLOADS: never
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.candidate.outputs.version }}
+      name_status: ${{ steps.name.outputs.status }}
+      artifact_name: ${{ steps.candidate.outputs.artifact_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - name: Validate release gate offline
+        run: bash scripts/test_pypi_gate.sh
+      - name: Build and verify candidate
+        id: candidate
+        shell: bash
+        run: |
+          bash scripts/check_package_release.sh "$RUNNER_TEMP/ned-package"
+          version=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=ned-api-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/ned-package/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
+      - name: Inspect public PyPI name (read only)
+        id: name
+        env:
+          PACKAGE_VERSION: ${{ steps.candidate.outputs.version }}
+        shell: bash
+        run: |
+          response="$RUNNER_TEMP/pypi-name.json"
+          status=unknown
+          if code=$(curl --silent --show-error --max-time 20 --max-filesize 2097152 \
+              --proto '=https' --output "$response" --write-out '%{http_code}' \
+              https://pypi.org/pypi/ned-api/json); then
+            if [[ "$code" == 404 ]]; then
+              status=unregistered
+            elif [[ "$code" == 200 ]]; then
+              status=registered-conflict
+              if jq -e --arg version "$PACKAGE_VERSION" '
+                (.info.name | ascii_downcase | gsub("[-_.]+"; "-")) == "ned-api"
+                and (.releases | type == "object" and (has($version) | not))
+                and any(.info.project_urls[]?;
+                  . == "https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard")
+              ' "$response" >/dev/null; then
+                status=matching-project
+              fi
+            fi
+          fi
+          rm -f -- "$response"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "PyPI public name status: $status (ownership not established)" >> "$GITHUB_STEP_SUMMARY"
+          echo "PyPI public name status: $status (ownership not established)"
+      - name: Retain approved dispatch candidate
+        if: >-
+          github.event_name == 'workflow_dispatch' && inputs.publish &&
+          github.ref == 'refs/heads/main' &&
+          github.actor == github.repository_owner &&
+          github.triggering_actor == github.repository_owner &&
+          vars.NED_PYPI_APPROVED_SHA == github.sha &&
+          inputs.expected_sha == github.sha &&
+          inputs.expected_version == steps.candidate.outputs.version
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ steps.candidate.outputs.artifact_name }}
+          path: ${{ runner.temp }}/ned-package/
+          if-no-files-found: error
+          retention-days: 7
+
+  authorize:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify explicit owner authorization and protected environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED_SHA: ${{ vars.NED_PYPI_APPROVED_SHA }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+          NAME_STATUS: ${{ needs.build.outputs.name_status }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: bash scripts/check_pypi_gate.sh
+
+  publish:
+    needs: [build, authorize]
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publish &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'HiDiHo01/ha-Nationaal-Energie-Dashboard' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      vars.NED_PYPI_APPROVED_SHA == github.sha &&
+      inputs.expected_sha == github.sha &&
+      inputs.expected_version == needs.build.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/ned-api/
+    concurrency:
+      group: ned-api-pypi
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: release
+      - name: Verify retained candidate
+        shell: bash
+        env:
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd release
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
+          test -f "dist/ned_api-$PACKAGE_VERSION-py3-none-any.whl"
+          test -f "dist/ned_api-$PACKAGE_VERSION.tar.gz"
+          sha256sum --strict --check SHA256SUMS
+      - name: Publish verified distributions using Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        with:
+          packages-dir: release/dist/
+          attestations: true
+          skip-existing: false
