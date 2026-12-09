@@ -44,6 +44,7 @@ python - "$out" "$source_package" <<'PY'
 import email
 import json
 import re
+import stat
 import sys
 import tarfile
 import tomllib
@@ -107,6 +108,7 @@ assert "ned_api/py.typed" in sources
 with ZipFile(wheel) as archive:
     names = archive.namelist()
     assert len(names) == len(set(names)) and all(map(safe_path, names))
+    assert all(not stat.S_ISLNK(info.external_attr >> 16) for info in archive.infolist()), "Symlink in wheel"
     dist_info = f"{stem}.dist-info"
     expected = set(sources) | {
         f"{dist_info}/METADATA",
@@ -130,7 +132,8 @@ with tarfile.open(sdist, "r:gz") as archive:
     )
     names = [member.name for member in members]
     assert len(names) == len(set(names))
-    expected = {f"{stem}/{name}" for name in ("LICENSE", "README.md", "pyproject.toml", "PKG-INFO")}
+    # uv_build 0.13.13 also includes the original, unserialized pyproject.
+    expected = {f"{stem}/{name}" for name in ("LICENSE", "README.md", "pyproject.toml", "pyproject.toml.orig", "PKG-INFO")}
     expected |= {f"{stem}/src/{name}" for name in sources}
     actual = {member.name for member in members if member.isfile()}
     assert actual == expected, f"Unexpected sdist members: extra={sorted(actual - expected)}, missing={sorted(expected - actual)}"
@@ -141,6 +144,7 @@ with tarfile.open(sdist, "r:gz") as archive:
     check_metadata(read("PKG-INFO"))
     for name in ("LICENSE", "README.md"):
         assert read(name) == (package / name).read_bytes(), f"sdist {name} differs"
+    assert read("pyproject.toml.orig") == (package / "pyproject.toml").read_bytes(), "sdist original pyproject differs"
     # The backend may serialize TOML differently; require identical parsed metadata.
     source_config = tomllib.loads((package / "pyproject.toml").read_text())
     archive_config = tomllib.loads(read("pyproject.toml").decode("utf-8"))
