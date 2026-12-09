@@ -144,3 +144,23 @@ PR #34 is gemerged op main 481c9c33957e8343a77475ec5e3a305c29e06258; [laatste PR
 ## Baselineonderhoud 9 december 2026
 
 Core 2026.12.1 is volgens de [stablefeed](https://version.home-assistant.io/stable.json) de nieuwste stabiele release; [upstream Core-metadata](https://github.com/home-assistant/core/blob/2026.12.1/pyproject.toml) en [.python-version](https://github.com/home-assistant/core/blob/2026.12.1/.python-version) behouden Python >=3.14.2 en 3.14.10. Core en pytest-homeassistant worden samen gepind; uv 0.13.9 blijft ongewijzigd. Reguliere lock-, test-, coverage-, security- en runtimepoorten blijven verplicht. Historische CI op 2026.11.3 is geen bewijs voor 2026.12.1. Geen wijziging van actieve sensoren, fasepoorten of publicatiemandaat.
+
+### Dependencyreview Core 2026.12.1 — PR #62
+
+Op 9 december 2026 zijn de lockdiff en de upstream [Core-requirements](https://github.com/home-assistant/core/blob/2026.12.1/pyproject.toml) en [testplugin-requirements](https://github.com/home-assistant/core/blob/2026.12.1/packages/pytest-homeassistant/pyproject.toml) vergeleken. Alle wijzigingen in de lock volgen de exacte upstream-pins:
+
+| Package | Oud | Nieuw | Reden |
+| --- | --- | --- | --- |
+| ciso8601 | 2.3.3 | 2.4.1 | Core-pin |
+| cronsim | 2.7 | 2.8 | Core-pin |
+| hass-nabucasa | 2.8.1 | 2.9.1 | Core-pin |
+| python-slugify | 9.1.3 | 9.2.0 | Core-pin |
+| SQLAlchemy | 2.0.54 | 2.1.9 | Core-pin |
+| uv | 0.13.6 | 0.13.8 | Core-packagepin, afzonderlijke CI-tool blijft 0.13.9 |
+| zeroconf | 0.152.0 | 0.154.0 | Core-pin |
+| pytest | 9.0.3 | 9.2.0 | Testplugin-pin binnen root-range |
+| pytest-asyncio | 1.4.0 | 1.5.0 | Testplugin-pin |
+| syrupy | 6.1.1 | 7.0.2 | Testplugin-pin |
+| greenlet | 3.5.6 | Vervalt | SQLAlchemy 2.1 maakt asyncio-extra optioneel |
+
+[SQLAlchemy 2.1-migratie](https://docs.sqlalchemy.org/en/21/changelog/migration_21.html) bevestigt dat greenlet niet meer standaard wordt geïnstalleerd; geen extra dependency toevoegen zonder aantoonbare noodzaak. De [pytest-changelog](https://docs.pytest.org/en/stable/changelog.html) en [pytest-asyncio-changelog](https://pytest-asyncio.readthedocs.io/en/stable/reference/changelog.html) zijn geraadpleegd; expliciete function-scope en bestaande async-tests blijven behouden. De afzonderlijke Syrupy v7-releasepagina was niet toegankelijk; upstream exacte testplugin-pin en werkelijk uitgevoerde tests zijn gecontroleerd, niet alle individuele upstream changelogs of artifactattestaties. De volledige 178-package-lock gebruikt uitsluitend PyPI en de bestaande lokale virtuele workspace; de gegenereerde lock van 620451 bytes heeft SHA256 5c662f37c998729d2ba6835e2c727b5c7b522c695cc214c64ff79c87d52f069d. [Baseline CI op 9ae32bb](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48377736626/job/148566965202) bevestigt geïnstalleerde versies, pip check, 206 tests, 100% statement/branchcoverage, drie audits zonder bekende kwetsbaarheden, native synthetische en werkelijke wheelproeven en twee minimale localhost-Core-start/stopcycli zonder NED-entry. De audit is geen volledige supply-chain- of kwetsbaarheidsvrijgarantie; recorder/volledige default_config, browser, lokale eigenaarstest en HassWP-productie zijn niet getest. De inmiddels gewijzigde main-lock bevat regex 2026.12.6 in plaats van 2026.12.2; behoud die wijziging bij een toekomstige gecontroleerde branchesynchronisatie. Geen merge in deze opdracht; nieuwe CI op een gecombineerde revisie blijft vereist.

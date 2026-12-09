@@ -1,6 +1,6 @@
 # Lokale alpha-test 0.1.0a1
 
-Uitsluitend een afzonderlijke Home Assistant Core-testomgeving met Core 2026.12.1 en Python 3.14.10. Geen installatie via HACS, HA OS/Supervised of een publieke package-index. Wacht op alle verplichte controles op exact de geteste commit en de afhandeling van [PR #39-review](../../PR39_REVIEW.md). Geen publieke release.
+Uitsluitend een afzonderlijke Home Assistant Core-testomgeving. Voor de kandidaatbaseline van PR #62 gelden Core 2026.12.1 en Python 3.14.10; voor de historische alpha uit PR #39/#56 geldt Core 2026.11.3 en Python 3.14.10. Gebruik altijd de exacte versies uit hacs.json en .python-version van de beoordeelde commit. Een oudere geslaagde proef bewijst geen compatibiliteit met een nieuwere baseline. Geen installatie via HACS, HA OS/Supervised of een publieke package-index. Wacht op alle verplichte controles op exact de geteste commit en de afhandeling van [PR #39-review](../../PR39_REVIEW.md). Geen publieke release.
 
 ## Gecontroleerde voorbereiding en start
 

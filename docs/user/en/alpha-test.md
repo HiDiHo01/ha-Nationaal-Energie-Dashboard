@@ -1,6 +1,6 @@
 # Local alpha test 0.1.0a1
 
-Use only a separate Home Assistant Core test environment with Core 2026.12.1 and Python 3.14.10. No HACS, HA OS/Supervised or public package index installation. Wait for all required checks on the exact tested commit and the [PR #39 review](../../PR39_REVIEW.md) to be addressed. No public release.
+Use only a separate Home Assistant Core test environment. The PR #62 candidate baseline uses Core 2026.12.1 and Python 3.14.10; the historical alpha from PR #39/#56 uses Core 2026.11.3 and Python 3.14.10. Always use the exact versions from hacs.json and .python-version at the reviewed commit. A successful older test does not establish compatibility with a newer baseline. No HACS, HA OS/Supervised or public package index installation. Wait for all required checks on the exact tested commit and the [PR #39 review](../../PR39_REVIEW.md) to be addressed. No public release.
 
 ## Controlled preparation and launch
 
