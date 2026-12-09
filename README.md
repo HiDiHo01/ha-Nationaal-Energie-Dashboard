@@ -68,7 +68,7 @@ Het beoogde API-basisadres is `https://api.ned.nl/v1`. Deel API-sleutels nooit v
 
 Gebruik buiten Home Assistant de [zelfstandige Python-packagehandleiding](docs/user/nl/ned-api.md): lokale wheel, offline importcontrole en begrensd voorbeeld. Geen PyPI-release. De [publicatievoorbereiding](docs/PYPI_PUBLICATION.md) wijzigt de bestaande lokale installatie of fasepoorten niet.
 
-**Minimale Home Assistant Core-versie: 2026.11.3.** Per nieuwe integratierelease wordt de nieuwste stabiele Core-release als minimum gehanteerd. Oudere Core-versies en prereleases hoeven niet ondersteund te worden. De actuele baseline is een ontwikkeldoel, nog geen geteste compatibiliteitsclaim.
+**Minimale Home Assistant Core-versie: 2026.12.1.** Per nieuwe integratierelease wordt de nieuwste stabiele Core-release als minimum gehanteerd. Oudere Core-versies en prereleases hoeven niet ondersteund te worden. De actuele baseline is een ontwikkeldoel, nog geen geteste compatibiliteitsclaim.
 
 Het distributiedoel is Home Assistant Marketplace. Voor de [HACS-licentiecontrole](https://www.hacs.xyz/docs/publish/include/#check-license) is GPL-3.0-only gekozen, een OSI-goedgekeurde licentie. GitHub-licentieherkenning is bevestigd; daadwerkelijke catalogustoelating moet nog worden aangetoond. De runtime-distributiestrategie is gevalideerd met een synthetische wheel; volledige productie-installatie blijft open. Tijdens ontwikkeling wordt lokaal getest. Er is nog geen installeerbare release. Officieel aangeboden versies mogen volgens de gebruiksvoorwaarden binnen Home Assistant worden gebruikt.
 

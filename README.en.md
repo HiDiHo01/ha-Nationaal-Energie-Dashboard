@@ -68,7 +68,7 @@ The intended API base URL is https://api.ned.nl/v1. Never disclose API keys in G
 
 For use outside Home Assistant, see the [standalone Python package guide](docs/user/en/ned-api.md): local wheel, offline import check and bounded example. No PyPI release. [Publication preparation](docs/PYPI_PUBLICATION.md) does not change the existing local installation or phase gates.
 
-**Minimum Home Assistant Core version: 2026.11.3.** Each new integration release targets the latest stable Core release as its minimum. Older releases and prereleases need not be supported. The current baseline is a development target, not a tested runtime compatibility claim.
+**Minimum Home Assistant Core version: 2026.12.1.** Each new integration release targets the latest stable Core release as its minimum. Older releases and prereleases need not be supported. The current baseline is a development target, not a tested runtime compatibility claim.
 
 Home Assistant Marketplace is the intended distribution channel. GPL-3.0-only, an OSI-approved license, has been chosen to meet the [HACS license check](https://www.hacs.xyz/docs/publish/include/#check-license). GitHub license detection is confirmed; actual catalog admission still requires verification. The runtime distribution strategy has been validated using a synthetic wheel; full production installation remains pending. Local testing will take place during development. There is no installable release yet. Officially offered versions may be used in Home Assistant subject to the usage terms.
 
