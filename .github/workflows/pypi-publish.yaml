@@ -32,6 +32,7 @@ jobs:
       version: ${{ steps.candidate.outputs.version }}
       name_status: ${{ steps.name.outputs.status }}
       artifact_name: ${{ steps.candidate.outputs.artifact_name }}
+      manifest_sha: ${{ steps.candidate.outputs.manifest_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -53,6 +54,7 @@ jobs:
           version=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "artifact_name=ned-api-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "manifest_sha=$(sha256sum "$RUNNER_TEMP/ned-package/SHA256SUMS" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/ned-package/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
       - name: Inspect public PyPI name (read only)
         id: name
@@ -143,7 +145,25 @@ jobs:
       cancel-in-progress: false
     permissions:
       id-token: write
+      actions: read
+      contents: read
     steps:
+      - name: Confirm recorded owner approval of this exact release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" | jq -e \
+            --arg owner "$GITHUB_REPOSITORY_OWNER" \
+            --arg comment "Authorize ned-api $PACKAGE_VERSION $GITHUB_SHA" '
+              any(.[]; .state == "approved" and .comment == $comment
+                and ((.user.login // "") | ascii_downcase) == ($owner | ascii_downcase)
+                and any(.environments[]?; .name == "pypi"))
+            ' >/dev/null
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: ${{ needs.build.outputs.artifact_name }}
@@ -152,9 +172,11 @@ jobs:
         shell: bash
         env:
           PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+          EXPECTED_MANIFEST_SHA: ${{ needs.build.outputs.manifest_sha }}
         run: |
           set -euo pipefail
           cd release
+          test "$(sha256sum SHA256SUMS | cut -d " " -f 1)" = "$EXPECTED_MANIFEST_SHA"
           test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
           test -f "dist/ned_api-$PACKAGE_VERSION-py3-none-any.whl"
           test -f "dist/ned_api-$PACKAGE_VERSION.tar.gz"

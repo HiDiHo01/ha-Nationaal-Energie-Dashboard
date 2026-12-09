@@ -8,6 +8,7 @@ deny() {
 }
 
 [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || deny "manual dispatch required"
+[[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || deny "new dispatch required after retry"
 [[ "$GITHUB_REF" == refs/heads/main ]] || deny "main required"
 [[ "$GITHUB_REPOSITORY" == HiDiHo01/ha-Nationaal-Energie-Dashboard ]] || deny "canonical repository required"
 [[ "$GITHUB_ACTOR" == "$GITHUB_REPOSITORY_OWNER" && "$TRIGGERING_ACTOR" == "$GITHUB_REPOSITORY_OWNER" ]] || deny "owner dispatch required"
@@ -31,12 +32,17 @@ done
 environment=$(gh api "repos/$GITHUB_REPOSITORY/environments/pypi")
 jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" '
     .name == "pypi"
-    and .can_admins_bypass == false
     and any(.protection_rules[]?; .type == "required_reviewers"
       and any(.reviewers[]?; .type == "User"
         and ((.reviewer.login // "") | ascii_downcase) == ($owner | ascii_downcase)))
-    and (.deployment_branch_policy.protected_branches == true
-      or .deployment_branch_policy.custom_branch_policies == true)
+    and .deployment_branch_policy.custom_branch_policies == true
+    and .deployment_branch_policy.protected_branches == false
 ' <<< "$environment" >/dev/null || deny "protected owner-reviewed environment required"
+policies=$(gh api "repos/$GITHUB_REPOSITORY/environments/pypi/deployment-branch-policies")
+jq -e '
+    .total_count == 1
+    and .branch_policies[0].name == "main"
+    and .branch_policies[0].type == "branch"
+' <<< "$policies" >/dev/null || deny "environment must allow only the main branch"
 
 echo "Exact main CI and owner configuration verified; environment approval still required."

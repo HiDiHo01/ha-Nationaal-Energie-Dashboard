@@ -22,6 +22,7 @@ uv build --no-sources --no-create-gitignore --out-dir "$out/dist" packages/ned-a
 python - "$out" <<'PY'
 import email
 import json
+import re
 import sys
 import tarfile
 import tomllib
@@ -49,13 +50,10 @@ assert set((out / "dist").iterdir()) == {wheel, sdist}
 def requirements(values):
     result = set()
     for value in values:
-        name, _, spec = value.partition(">")
-        if not spec:
-            name, _, spec = value.partition("<")
-            spec = "<" + spec if spec else ""
-        else:
-            spec = ">" + spec
-        result.add((name.strip(), tuple(sorted(spec.replace(" ", "").split(",")))))
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)\s*(.*)", value)
+        assert match is not None, "Invalid dependency metadata"
+        name, spec = match.groups()
+        result.add((name.lower(), tuple(sorted(spec.replace(" ", "").split(",")))))
     return result
 
 def check_metadata(raw):
@@ -66,7 +64,8 @@ def check_metadata(raw):
     assert metadata["Requires-Python"] == project["requires-python"]
     assert metadata["Description-Content-Type"] == "text/markdown"
     assert metadata["Summary"] == project["description"]
-    assert metadata.get_payload().strip() == (package / "README.md").read_text().strip()
+    description = raw.decode("utf-8").replace("\r\n", "\n").split("\n\n", 1)[1]
+    assert description.strip() == (package / "README.md").read_text(encoding="utf-8").strip(), "README metadata differs"
     assert "LICENSE" in metadata.get_all("License-File", [])
     assert "test" in metadata.get_all("Provides-Extra", [])
     assert "Development Status :: 3 - Alpha" in metadata.get_all("Classifier", [])
@@ -125,8 +124,9 @@ uv tool run --python "$(command -v python)" --from twine==6.2.0 \
 
 version=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
 wheel="$out/dist/ned_api-$version-py3-none-any.whl"
-# Resolve only dependencies, constrained by the existing root lock.
-python - "$work/constraints.txt" <<'PY'
+# Resolve only dependencies, constrained by the complete existing root lock.
+uv export --locked --only-group dev --no-hashes --no-emit-project --output-file "$work/locked.txt" >/dev/null
+python - "$work/runtime.txt" <<'PY'
 import sys
 import tomllib
 from pathlib import Path
@@ -140,7 +140,7 @@ with Path(sys.argv[1]).open("w") as stream:
 PY
 uv venv --python "$(command -v python)" "$work/venv"
 runtime="$work/venv/bin/python"
-uv pip install --python "$runtime" --requirement "$work/constraints.txt"
+uv pip install --python "$runtime" --constraint "$work/locked.txt" --requirement "$work/runtime.txt"
 UV_NO_INDEX=1 UV_OFFLINE=1 UV_NO_CACHE=1 \
     uv pip install --python "$runtime" --no-index --no-deps "$wheel"
 uv pip check --python "$runtime"
@@ -155,6 +155,7 @@ import ned_api
 
 installed = distribution("ned-api")
 assert installed.version == sys.argv[2]
+assert installed.metadata["License-Expression"] == "GPL-3.0-only"
 assert Path(ned_api.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
 with ZipFile(sys.argv[1]) as archive:
     for name in archive.namelist():

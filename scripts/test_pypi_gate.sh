@@ -19,7 +19,10 @@ case "$2" in
     ;;
   */environments/pypi)
     [[ "$MOCK_ENV" != missing ]] || exit 1
-    printf '{"name":"pypi","can_admins_bypass":%s,"protection_rules":[{"type":"required_reviewers","reviewers":[{"type":"User","reviewer":{"login":"%s"}}]}],"deployment_branch_policy":{"protected_branches":true}}\n' "$MOCK_BYPASS" "$MOCK_REVIEWER"
+    printf '{"name":"pypi","protection_rules":[{"type":"required_reviewers","reviewers":[{"type":"User","reviewer":{"login":"%s"}}]}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}\n' "$MOCK_REVIEWER"
+    ;;
+  */environments/pypi/deployment-branch-policies)
+    printf '{"total_count":1,"branch_policies":[{"name":"%s","type":"branch"}]}\n' "$MOCK_BRANCH"
     ;;
   *) exit 2 ;;
 esac
@@ -28,13 +31,13 @@ chmod +x "$work/gh"
 
 run_gate() {
     env -i PATH="$work:/usr/bin:/bin" \
-        GITHUB_EVENT_NAME=workflow_dispatch GITHUB_REF=refs/heads/main \
+        GITHUB_EVENT_NAME=workflow_dispatch GITHUB_RUN_ATTEMPT=1 GITHUB_REF=refs/heads/main \
         GITHUB_REPOSITORY=HiDiHo01/ha-Nationaal-Energie-Dashboard \
         GITHUB_REPOSITORY_OWNER=HiDiHo01 GITHUB_ACTOR=HiDiHo01 \
         TRIGGERING_ACTOR=HiDiHo01 GITHUB_SHA="$sha" APPROVED_SHA="$sha" \
         EXPECTED_SHA="$sha" PACKAGE_VERSION=0.1.0a1 EXPECTED_VERSION=0.1.0a1 \
         NAME_STATUS=unregistered MOCK_MAIN="$sha" MOCK_CI=success \
-        MOCK_ENV=present MOCK_BYPASS=false MOCK_REVIEWER=HiDiHo01 \
+        MOCK_ENV=present MOCK_BRANCH=main MOCK_REVIEWER=HiDiHo01 \
         "$@" bash "$root/scripts/check_pypi_gate.sh"
 }
 count=0
@@ -66,5 +69,6 @@ expect deny MOCK_MAIN="$other"
 expect deny MOCK_CI=failure
 expect deny MOCK_ENV=missing
 expect deny MOCK_REVIEWER=other
-expect deny MOCK_BYPASS=true
+expect deny MOCK_BRANCH="*"
+expect deny GITHUB_RUN_ATTEMPT=2
 echo "All $count synthetic publication-gate scenarios passed; no publication attempted."
