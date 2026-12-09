@@ -2,6 +2,7 @@ name: Package release preparation
 
 on:
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -30,7 +31,6 @@ jobs:
     timeout-minutes: 20
     outputs:
       version: ${{ steps.candidate.outputs.version }}
-      name_status: ${{ steps.name.outputs.status }}
       artifact_name: ${{ steps.candidate.outputs.artifact_name }}
       manifest_sha: ${{ steps.candidate.outputs.manifest_sha }}
     steps:
@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf 'twine==6.2.0\n' > "$RUNNER_TEMP/twine.in"
+          printf 'twine==6.2.0\nuv-build==0.13.13\n' > "$RUNNER_TEMP/twine.in"
           uv pip compile --python-version 3.14.10 --python-platform x86_64-unknown-linux-gnu \
             --generate-hashes --no-header --no-annotate \
             --only-binary :all: "$RUNNER_TEMP/twine.in" -o "$RUNNER_TEMP/twine.lock"
@@ -57,12 +57,20 @@ jobs:
           echo 'NED_LOCK_CANDIDATE_END'
       - name: Validate release gate offline
         run: bash scripts/test_pypi_gate.sh
-      - name: Inspect public PyPI name (read only)
-        id: name
+      - name: Read exact package version
         shell: bash
         run: |
           PACKAGE_VERSION=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
-          response="$RUNNER_TEMP/pypi-name.json"
+          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> "$GITHUB_ENV"
+      - &name_check
+        name: Inspect public PyPI name (read only)
+        id: name
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PACKAGE_VERSION" =~ ^[0-9][0-9a-z.]*$ ]]
+          response=$(mktemp "$RUNNER_TEMP/ned-pypi.XXXXXXXX")
+          trap 'rm -f -- "$response"' EXIT
           status=unknown
           if code=$(curl --silent --show-error --max-time 20 --max-filesize 2097152 \
               --proto '=https' --output "$response" --write-out '%{http_code}' \
@@ -93,15 +101,18 @@ jobs:
           version=$(python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]["version"])')
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "artifact_name=ned-api-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-          echo "manifest_sha=$(sha256sum "$RUNNER_TEMP/ned-package/SHA256SUMS" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
+          manifest_sha=$(sha256sum "$RUNNER_TEMP/ned-package/SHA256SUMS" | cut -d " " -f 1)
+          echo "manifest_sha=$manifest_sha" >> "$GITHUB_OUTPUT"
+          echo "Manifest SHA256: $manifest_sha" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/ned-package/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain approved dispatch candidate
         if: >-
           github.event_name == 'workflow_dispatch' && inputs.publish &&
           github.ref == 'refs/heads/main' &&
+          github.repository == 'HiDiHo01/ha-Nationaal-Energie-Dashboard' &&
+          github.run_attempt == 1 &&
           github.actor == github.repository_owner &&
           github.triggering_actor == github.repository_owner &&
-          vars.NED_PYPI_APPROVED_SHA == github.sha &&
           inputs.expected_sha == github.sha &&
           inputs.expected_version == steps.candidate.outputs.version
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -119,20 +130,88 @@ jobs:
     permissions:
       contents: read
       actions: read
+    env:
+      PACKAGE_VERSION: ${{ needs.build.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - name: Verify explicit owner authorization and protected environment
+      - *name_check
+      - &release_gate
+        name: Verify live release authorization and required exact-main CI
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          APPROVED_SHA: ${{ vars.NED_PYPI_APPROVED_SHA }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
           EXPECTED_VERSION: ${{ inputs.expected_version }}
-          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
-          NAME_STATUS: ${{ needs.build.outputs.name_status }}
-          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
-        run: bash scripts/check_pypi_gate.sh
+          NAME_STATUS: ${{ steps.name.outputs.status }}
+        run: |
+          set -euo pipefail
+          
+          deny() {
+              echo "::error::PyPI publication denied: $1" >&2
+              exit 1
+          }
+          
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || deny "manual dispatch required"
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || deny "new dispatch required after retry"
+          [[ "$GITHUB_REF" == refs/heads/main ]] || deny "main required"
+          [[ "$GITHUB_REPOSITORY" == HiDiHo01/ha-Nationaal-Energie-Dashboard ]] || deny "canonical repository required"
+          [[ "$GITHUB_REPOSITORY_OWNER_ID" =~ ^[0-9]+$ && "$GITHUB_ACTOR_ID" == "$GITHUB_REPOSITORY_OWNER_ID" && "$GITHUB_TRIGGERING_ACTOR" == "$GITHUB_REPOSITORY_OWNER" ]] || deny "owner dispatch required"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || deny "exact SHA required"
+          [[ "$PACKAGE_VERSION" =~ ^[0-9][0-9a-z.]*$ && "$EXPECTED_VERSION" == "$PACKAGE_VERSION" ]] || deny "exact version required"
+          [[ "$NAME_STATUS" == unregistered || "$NAME_STATUS" == matching-project ]] || deny "name or version not cleared"
+          
+          # Check the latest attempts, not the creation time of a rerun's original run.
+          # Fail closed on incomplete pagination or any pending exact-main attempt.
+          for workflow in ci.yaml hassfest.yaml pypi-publish.yaml; do
+              runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&branch=main&per_page=100")
+              jq -e --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '
+                  .total_count == (.workflow_runs | length)
+                  and .total_count <= 100
+                  and (
+                    [.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main"
+                      and (.event == "push" or .event == "workflow_dispatch")
+                      and (.id | tostring) != $run)] as $runs
+                    | ($runs | length) > 0
+                    and all($runs[]; .status == "completed"
+                      and (.run_attempt | type) == "number"
+                      and (.run_started_at | type) == "string"
+                      and (.run_started_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")))
+                    and (
+                      ($runs | sort_by(.run_started_at, .run_attempt) | last | .run_started_at) as $latest
+                      | all($runs[] | select(.run_started_at == $latest); .conclusion == "success")
+                    )
+                  )
+              ' <<< "$runs" >/dev/null || deny "$workflow latest exact-main attempt not successful"
+          done
+          
+          # These environment GET endpoints require Actions: read, not Administration.
+          environment=$(gh api "repos/$GITHUB_REPOSITORY/environments/pypi")
+          jq -e --argjson owner "$GITHUB_REPOSITORY_OWNER_ID" '
+              .name == "pypi"
+              and any(.protection_rules[]?; .type == "required_reviewers"
+                and .prevent_self_review == false
+                and (.reviewers | length) == 1
+                and .reviewers[0].type == "User"
+                and .reviewers[0].reviewer.id == $owner)
+              and .deployment_branch_policy.custom_branch_policies == true
+              and .deployment_branch_policy.protected_branches == false
+          ' <<< "$environment" >/dev/null || deny "owner-only reviewed environment required"
+          policies=$(gh api "repos/$GITHUB_REPOSITORY/environments/pypi/deployment-branch-policies")
+          jq -e '
+              .total_count == 1
+              and (.branch_policies | length) == 1
+              and .branch_policies[0].name == "main"
+              and .branch_policies[0].type == "branch"
+          ' <<< "$policies" >/dev/null || deny "environment must allow only the main branch"
+          
+          # A Git ref is a live revocation marker readable with ordinary contents: read.
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$main_sha" == "$GITHUB_SHA" ]] || deny "main advanced"
+          approval_ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/ned-api-pypi-approved")
+          jq -e --arg sha "$GITHUB_SHA" '
+              .ref == "refs/tags/ned-api-pypi-approved"
+              and .object.type == "commit" and .object.sha == $sha
+          ' <<< "$approval_ref" >/dev/null || deny "live exact SHA authorization missing or revoked"
+          echo "Current exact-main CI and live release authorization verified."
 
   publish:
     needs: [build, authorize]
@@ -140,9 +219,9 @@ jobs:
       github.event_name == 'workflow_dispatch' && inputs.publish &&
       github.ref == 'refs/heads/main' &&
       github.repository == 'HiDiHo01/ha-Nationaal-Energie-Dashboard' &&
+      github.run_attempt == 1 &&
       github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
-      vars.NED_PYPI_APPROVED_SHA == github.sha &&
       inputs.expected_sha == github.sha &&
       inputs.expected_version == needs.build.outputs.version
     runs-on: ubuntu-latest
@@ -157,40 +236,51 @@ jobs:
       id-token: write
       actions: read
       contents: read
+    env:
+      PACKAGE_VERSION: ${{ needs.build.outputs.version }}
     steps:
-      - name: Confirm recorded owner approval of this exact release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          set -euo pipefail
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" | jq -e \
-            --arg owner "$GITHUB_REPOSITORY_OWNER" \
-            --arg comment "Authorize ned-api $PACKAGE_VERSION $GITHUB_SHA" '
-              any(.[]; .state == "approved" and .comment == $comment
-                and ((.user.login // "") | ascii_downcase) == ($owner | ascii_downcase)
-                and any(.environments[]?; .name == "pypi"))
-            ' >/dev/null
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: ${{ needs.build.outputs.artifact_name }}
           path: release
-      - name: Verify retained candidate
+      - &artifact_check
+        name: Verify retained candidate
         shell: bash
         env:
-          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
           EXPECTED_MANIFEST_SHA: ${{ needs.build.outputs.manifest_sha }}
         run: |
           set -euo pipefail
+          [[ "$PACKAGE_VERSION" =~ ^[0-9][0-9a-z.]*$ && "$EXPECTED_MANIFEST_SHA" =~ ^[0-9a-f]{64}$ ]]
+          [[ -d release && ! -L release ]]
           cd release
+          [[ -f SHA256SUMS && ! -L SHA256SUMS && -d dist && ! -L dist ]]
           test "$(sha256sum SHA256SUMS | cut -d " " -f 1)" = "$EXPECTED_MANIFEST_SHA"
-          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
-          test -f "dist/ned_api-$PACKAGE_VERSION-py3-none-any.whl"
-          test -f "dist/ned_api-$PACKAGE_VERSION.tar.gz"
-          sha256sum --strict --check SHA256SUMS
+          test "$(find . -mindepth 1 -maxdepth 1 -printf '.' | wc -c)" -eq 2
+          test "$(find dist -mindepth 1 -maxdepth 1 -printf '.' | wc -c)" -eq 2
+          test "$(wc -l < SHA256SUMS)" -eq 2
+          for file in "dist/ned_api-$PACKAGE_VERSION-py3-none-any.whl" "dist/ned_api-$PACKAGE_VERSION.tar.gz"; do
+              [[ -f "$file" && ! -L "$file" ]]
+              grep -Fxq -- "$(sha256sum "$file")" SHA256SUMS
+          done
+      - &owner_approval
+        name: Confirm recorded owner approval of this exact artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_MANIFEST_SHA: ${{ needs.build.outputs.manifest_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$GITHUB_REPOSITORY_OWNER_ID" =~ ^[0-9]+$ ]]
+          [[ "$EXPECTED_MANIFEST_SHA" =~ ^[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" | jq -e \
+            --argjson owner "$GITHUB_REPOSITORY_OWNER_ID" \
+            --arg comment "Authorize ned-api $PACKAGE_VERSION $GITHUB_SHA $EXPECTED_MANIFEST_SHA" '
+              any(.[]; .state == "approved" and .comment == $comment
+                and .user.id == $owner
+                and any(.environments[]?; .name == "pypi"))
+            ' >/dev/null
+      - *name_check
+      - *release_gate
       - name: Publish verified distributions using Trusted Publishing
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with:
