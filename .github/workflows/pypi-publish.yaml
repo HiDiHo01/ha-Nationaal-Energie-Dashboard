@@ -44,6 +44,17 @@ jobs:
         with:
           version: '0.13.9'
           enable-cache: false
+      - name: Temporary review-only Twine lock candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'twine==6.2.0\n' > "$RUNNER_TEMP/twine.in"
+          uv pip compile --python-version 3.14.10 --python-platform x86_64-unknown-linux-gnu \
+            --generate-hashes --no-header --no-annotate \
+            --only-binary :all: "$RUNNER_TEMP/twine.in" -o "$RUNNER_TEMP/twine.lock"
+          echo 'NED_LOCK_CANDIDATE_BEGIN'
+          cat "$RUNNER_TEMP/twine.lock"
+          echo 'NED_LOCK_CANDIDATE_END'
       - name: Validate release gate offline
         run: bash scripts/test_pypi_gate.sh
       - name: Inspect public PyPI name (read only)
