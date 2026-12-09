@@ -10,7 +10,7 @@ Dit project ontwikkelt een custom integratie voor [Home Assistant](https://www.h
 
 > **Ontwikkelstatus:** fase 1 is gedeeltelijk gestart met de contractonafhankelijke packagebasis. BL-003 blijft open voor contractafhankelijke functionaliteit. De beperkte lokale alpha is offline getest; er is nog geen publieke installeerbare release beschikbaar.
 
-De ontwikkelbranch bevat een beperkte lokale alpha (0.1.0a1): echte sleutelvalidatie, een zelfstandige UTC-kwartierparser en vijf nationale vermogenssensoren. Alleen de lokale, exact bijbehorende wheel is toegestaan voor de proefinstallatie; geen HACS-installatie of publieke release. CO₂, forecast en het geschatte hernieuwbare aandeel blijven gereserveerd totdat de contractvoorwaarden zijn vervuld. Alle vier workflows op 93095c8 zijn geslaagd; lokale wheelverificatie en functionele eigenaarstest blijven vereist; BL-003 en algemene fasepoorten blijven open.
+De hoofdbranch bevat sinds de merge van PR #39 een beperkte lokale alpha (0.1.0a1): echte sleutelvalidatie, een zelfstandige UTC-kwartierparser en vijf nationale vermogenssensoren. Alleen de lokale, exact bijbehorende wheel is toegestaan voor de proefinstallatie; geen HACS-installatie of publieke release. CO₂, forecast en het geschatte hernieuwbare aandeel blijven gereserveerd totdat de contractvoorwaarden zijn vervuld. Alle vier workflows op 93095c8 zijn geslaagd; lokale wheelverificatie en functionele eigenaarstest blijven vereist; BL-003 en algemene fasepoorten blijven open.
 
 Reviewherstel R39-01–08: status-first foutafhandeling, Retry-After, budget per HTTP-poging, afzonderlijke datasetbeschikbaarheid en ontvangsttijd. Gebruik de gecontroleerde lokale launcher voor de aparte testomgeving. De native lifecycle-, wheelpreflight- en minimale Core-procesproeven zijn geslaagd op 93095c8. Geen nieuwe live probes of release.
 
@@ -24,7 +24,7 @@ R39-09–12 en CodeRabbit: periodieke polling uitsluitend voor actieve entity-co
 
 ## Energiedata
 
-De NED API biedt volgens de bronbeschrijving onder meer de volgende gegevens. De geteste nationale P0-kwartierqueries zijn gevalideerd op structuur en dekking; verdere contract- en meetsemantiekvalidatie blijft open. Ondersteuning door de integratie moet nog worden geïmplementeerd.
+De NED API biedt volgens de bronbeschrijving onder meer de volgende gegevens. De geteste nationale P0-kwartierqueries zijn gevalideerd op structuur en dekking; verdere contract- en meetsemantiekvalidatie blijft open. Vijf nationale vermogenssensoren zijn geïmplementeerd; overige functionaliteit blijft gepland.
 
 | Gegevens | Beschrijving |
 | --- | --- |
@@ -130,3 +130,5 @@ Meld fouten en functievoorstellen via [GitHub Issues](https://github.com/HiDiHo0
 ## Disclaimer
 
 Dit is een onafhankelijk project en geen officiële integratie van het Nationaal Energie Dashboard of Home Assistant. De beschikbaarheid, actualiteit en nauwkeurigheid van energiedata zijn afhankelijk van de bron en de betreffende dataset.
+
+Op 9 december 2026 bevestigde NED aanvullend percentage als fractie [0, 1], de directe CO₂-formule en factor 0/null, tijdzone-ID 0/1, halfopen geldigheid en 23/24/25-uursdagen. NED actualiseert ieder uur zonder gegarandeerde publicatiefrequentie of maximale vertraging; de lokale 30-minutengrens kan dus onbeschikbaarheid geven. Historie kan worden gecorrigeerd. De limiet is 200 verzoeken per vijf minuten voor alle accounts; het lokale budget blijft 120. De actieve alpha blijft beperkt tot vermogen.

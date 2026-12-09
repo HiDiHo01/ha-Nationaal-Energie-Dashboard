@@ -89,7 +89,7 @@ class Query:
         return f"/v1/utilizations?{urlencode(parameters)}"
 
     def intervals(self) -> list[tuple[datetime, datetime]]:
-        """Calculate calendar bounds; UTC daily coverage is a test hypothesis."""
+        """Calculate expected calendar bounds independently of upstream data."""
         zone = ZoneInfo("Europe/Amsterdam") if self.timezone_id else UTC
         start = datetime.combine(self.day, time.min, zone).astimezone(UTC)
         end = datetime.combine(self.day + timedelta(days=1), time.min, zone).astimezone(
@@ -252,6 +252,8 @@ def _metric_counts(records: list[dict[str, object]]) -> dict[str, dict[str, int]
                 counts["null"] += 1
             else:
                 number = _number(record[field])
+                if field == "percentage" and not 0 <= number <= 1:
+                    raise ProbeError("Percentage outside confirmed fraction range")
                 counts["zero"] += int(number == 0)
                 counts["negative"] += int(number < 0)
                 counts["above_one"] += int(number > 1)
@@ -278,12 +280,18 @@ def _capacity_relation(record: dict[str, object]) -> str:
 
 
 def _emission_relation(record: dict[str, object]) -> str:
-    """Compare kg and tonne hypotheses, not an authoritative unit decision."""
+    """Compare confirmed kg semantics and retain historical tonne diagnostics."""
     volume = _metric_value(record, "volume")
     factor = _metric_value(record, "emissionfactor")
     emission = _metric_value(record, "emission")
     if volume is None or factor is None or emission is None:
         return "unavailable"
+    if factor == 0 and volume >= 0:
+        return (
+            "zero_factor_zero_emission"
+            if emission == 0
+            else "zero_factor_nonzero_emission"
+        )
     if volume <= 0 or factor <= 0 or emission <= 0:
         return "nonpositive"
     expected_kg = volume * factor
@@ -306,6 +314,8 @@ def _semantic_counts(
             "tonne_within_1_percent",
             "neither",
             "nonpositive",
+            "zero_factor_zero_emission",
+            "zero_factor_nonzero_emission",
             "unavailable",
         ),
         0,

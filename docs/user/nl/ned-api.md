@@ -111,3 +111,5 @@ Voer uitsluitend onder die toestemming uit:
 - Geen willekeurige datasets, paginering, CO₂, forecasts, energieaggregatie, revisieselectie of productiegarantie. Volledige contractacceptatie BL-003 blijft open.
 
 Zie de [packagereferentie](../../../packages/ned-api/README.md), [contractonderzoek](../../API_REFERENCE.md) en [reviewbewijs](../../PR39_REVIEW.md). Deze instructies impliceren geen packagepublicatie of nieuwe live test.
+
+Op 9 december 2026 bevestigde NED aanvullend percentage als fractie [0, 1], de directe CO₂-formule en factor 0/null, tijdzone-ID 0/1, halfopen geldigheid en 23/24/25-uursdagen. NED actualiseert ieder uur zonder gegarandeerde publicatiefrequentie of maximale vertraging; de lokale 30-minutengrens kan dus onbeschikbaarheid geven. Historie kan worden gecorrigeerd. De limiet is 200 verzoeken per vijf minuten voor alle accounts; het lokale budget blijft 120. De actieve alpha blijft beperkt tot vermogen.

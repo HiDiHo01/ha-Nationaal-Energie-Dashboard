@@ -11,7 +11,7 @@ PLATFORMS = (Platform.SENSOR,)
 CURRENT_INTERVAL = timedelta(minutes=5)
 FORECAST_INTERVAL = timedelta(hours=1)
 QUARTER = timedelta(minutes=15)
-# Provisional presentation policy; validate against source publication latency.
+# Provisional policy, not a supplier SLA: hourly refresh has no latency guarantee.
 MAX_CURRENT_AGE = timedelta(minutes=30)
 
 RENEWABLE_TYPES = (1, 2, 51, 25, 21)
