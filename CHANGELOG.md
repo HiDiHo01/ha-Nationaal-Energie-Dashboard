@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- Twine 7.0.0 in de afzonderlijke release-toolchain; exacte geïnstalleerde toolversies gecontroleerd tegen de canonieke directe pins en backendmetadata, met regressietests. Hash-lock en publicatiepoorten behouden; geen runtimewijziging of upload.
+
 - Beveiligingsreview PyPI: actuele intrekkingsref, hervalidatie van CI en naamstatus, numerieke eigenaar-ID, hashgebonden deployment-goedkeuring, strikte artifactallowlist en hash-gelockte buildtoolchain. Geen publicatie of fasevrijgave.
 
 - PyPI-publicatievoorbereiding voor de zelfstandige ned-api-alpha: wheel/sdist-metadata, README, licentie, onafhankelijke installatie en gesloten Trusted Publishing-workflow. Geen upload, runtimewijziging of fasevrijgave.
@@ -58,6 +60,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- Twine 7.0.0 in the separate release toolchain; verify exact installed tool versions against canonical direct pins and backend metadata, with regression tests. Retain the hash lock and publication gates; no runtime change or upload.
 
 - PyPI security review: live revocation ref, CI and name revalidation, numeric owner ID, hash-bound deployment approval, strict artifact allowlist and hash-locked build tooling. No publication or phase acceptance.
 
