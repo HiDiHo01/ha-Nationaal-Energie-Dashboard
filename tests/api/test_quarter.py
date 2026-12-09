@@ -201,6 +201,7 @@ async def test_invalid_record(field: str, value: object) -> None:
         await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
     get.assert_awaited_once()
 
+
 @pytest.mark.asyncio
 async def test_half_open_day_and_corrected_snapshot() -> None:
     """Accept both boundary quarters and reread corrected capacity independently."""
@@ -214,8 +215,12 @@ async def test_half_open_day_and_corrected_snapshot() -> None:
             _response([_record(capacity=42), _record(start=last_start)]),
             _response([_record(start=last_start + _QUARTER)]),
         ]
-        first = await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
-        revised = await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
+        first = await client.async_read_day(
+            "synthetic-key", NedPowerDataset.SOLAR, _DAY
+        )
+        revised = await client.async_read_day(
+            "synthetic-key", NedPowerDataset.SOLAR, _DAY
+        )
         with pytest.raises(NedResponseError, match="Invalid UTC quarter"):
             await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
     assert first[0].valid_from == revised[0].valid_from == _START

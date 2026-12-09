@@ -89,7 +89,7 @@ class Query:
         return f"/v1/utilizations?{urlencode(parameters)}"
 
     def intervals(self) -> list[tuple[datetime, datetime]]:
-        """Calculate calendar bounds; Keep daily coverage separate from observed upstream behavior."""
+        """Calculate expected calendar bounds independently of upstream data."""
         zone = ZoneInfo("Europe/Amsterdam") if self.timezone_id else UTC
         start = datetime.combine(self.day, time.min, zone).astimezone(UTC)
         end = datetime.combine(self.day + timedelta(days=1), time.min, zone).astimezone(

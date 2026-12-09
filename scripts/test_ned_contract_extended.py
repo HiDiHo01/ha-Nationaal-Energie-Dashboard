@@ -6,6 +6,7 @@ import os
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 from unittest.mock import patch
 
 from scripts import ned_contract_extended as extended
@@ -194,9 +195,7 @@ class ExtendedTests(unittest.TestCase):
                 self.assertTrue(
                     all(
                         end == next_start
-                        for (_, end), (next_start, _) in zip(
-                            intervals[:-1], intervals[1:], strict=True
-                        )
+                        for (_, end), (next_start, _) in pairwise(intervals)
                     )
                 )
 
