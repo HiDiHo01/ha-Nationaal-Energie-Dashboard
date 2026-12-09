@@ -12,7 +12,7 @@ Status 9 december 2026: voorbereiding onder ADR-003, geen publieke release, geen
 
 ### Eigenaarsbewijs — 9 december 2026
 
-De eigenaar meldt vanuit PyPI: **Success — Registered a new pending publisher to create the project 'ned-api'.** Dit is door de eigenaar aangeleverd registratiebewijs, geen onafhankelijk geauthenticeerde accountinspectie. De exacte geregistreerde owner/repository/workflow/environment-combinatie moet de eigenaar nog bevestigen tegenover de onderstaande configuratie. Een pending publisher creëert of reserveert volgens de [officiële PyPI-documentatie](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) geen projectnaam vóór het eerste gebruik. Een geslaagde registratie bewijst dus geen exclusief naamrecht, werkende OIDC-uitwisseling of geslaagde upload. Geen publicatietoestemming verleend; alle bestaande fasepoorten blijven open.
+De eigenaar meldt vanuit PyPI: **Success — Registered a new pending publisher to create the project 'ned-api'.** Dit is door de eigenaar aangeleverd registratiebewijs, geen onafhankelijk geauthenticeerde accountinspectie. De eigenaar heeft vervolgens op 9 december 2026 de exacte combinatie bevestigd en de PyPI-publishervermelding aangeleverd: project ned-api, publisher GitHub, repository HiDiHo01/ha-Nationaal-Energie-Dashboard, workflow pypi-publish.yaml, environment pypi. Een pending publisher creëert of reserveert volgens de [officiële PyPI-documentatie](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) geen projectnaam vóór het eerste gebruik. Een geslaagde registratie bewijst dus geen exclusief naamrecht, werkende OIDC-uitwisseling of geslaagde upload. Geen publicatietoestemming verleend; alle bestaande fasepoorten blijven open.
 
 ## Build en verificatie zonder publicatie
 
@@ -39,13 +39,16 @@ Bronnen, geraadpleegd 9 december 2026: [PyPI Trusted Publishing](https://docs.py
 
 - [x] Technische CI en beveiligingsreview op 5f20232: [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48357017606/job/148492924404), [packagevalidatie](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48357017401/job/148492923111), Hassfest, Python-next en Pages-build geslaagd; zes oorspronkelijke reviewthreads opgelost. Dit bewijs is revisiegebonden.
 - [x] CI op dfc3f30: alle vijf workflows geslaagd, inclusief [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48361482801/job/148508913299) en [packagevalidatie](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48361482832); bewijs revisiegebonden.
+- [x] CI op af5b299: alle vijf workflows geslaagd, inclusief [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48366117426/job/148525427369) en [packagevalidatie](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48366117342); bewijs revisiegebonden.
 - [ ] CI op de volgende documentatierevisie en menselijke reviewgoedkeuring.
 - [x] Pending Trusted Publisher geregistreerd volgens eigenaarsmelding van 9 december 2026.
-- [ ] Exacte publisherconfiguratie, naam/rol en eventuele naamconflicten vóór eerste gebruik geverifieerd; geen reservering of eigendom bewezen.
+- [x] Exacte Pending Trusted Publisher-configuratie bevestigd via aangeleverde PyPI-vermelding en eigenaarsbevestiging.
+- [ ] Naam/rol en eventuele naamconflicten opnieuw verifiëren vóór eerste gebruik; geen reservering of eigendom van een gepubliceerd project bewezen.
 - [ ] Alle bestaande release- en fasepoorten afgerond; lokale runtime/eigenaarstest en resterend contractbewijs.
 - [x] Environment pypi: reviewer en branchbeleid gecontroleerd op aangeleverde CLI-uitvoer; administrator bypass uit volgens expliciete eigenaarsbevestiging.
 - [x] Actieve tag-ruleset 29124617 en afwezigheid autorisatieref onafhankelijk geverifieerd.
-- [ ] Exclusieve toekenning van bypassrol aan eigenaar verifiëren; actuele collaborator-/toegangsrechten niet toegankelijk.
+- [x] Exclusieve administratorroltoekenning volgens aangeleverde gefilterde collaborator-CLI-uitvoer; onafhankelijke permission-GET bevestigt admin voor eigenaar.
+- [ ] Actuele toegang vóór vrijgave opnieuw controleren; gedeelde/gedelegeerde credentials en overige toegang buiten de gerapporteerde administratorlijst zijn niet uitgesloten.
 - [ ] Expliciete SHA-autorisatie uitsluitend voor een afzonderlijk toegestane release.
 - [ ] Afzonderlijk geautoriseerde werkelijke publicatie, provenance en publieke installatieverificatie.
 
@@ -135,10 +138,29 @@ De eigenaar heeft via GitHub CLI (read-only GET) de environment- en deployment-b
 | Tag-ruleset | 29124617, Protect ned-api PyPI authorization ref, target tag, active | Onafhankelijke ruleset-GET |
 | Tagbereik | include uitsluitend refs/tags/ned-api-pypi-approved; exclude leeg | Onafhankelijke ruleset-GET |
 | Tagrestricties | creation, update, deletion, non_fast_forward | Onafhankelijke ruleset-GET |
-| Bypassactor | Exact één RepositoryRole, actor_id 5, bypass_mode always | Onafhankelijke ruleset-GET; exclusieve roltoekenning onbewezen |
+| Bypassactor | Exact één RepositoryRole, actor_id 5, bypass_mode always | Onafhankelijke ruleset-GET; exclusieve adminrol volgens aanvullende eigenaars-CLI |
 | Autorisatieref | Afwezig, HTTP 404 | Onafhankelijke ref-GET |
 | Main-ruleset | 28008175, actief, exact main, geen bypassactors | Onafhankelijke ruleset-GET |
 
-De environment- en collaborator-GET's zijn via de connector niet toegankelijk. De aangeleverde CLI-velden voldoen aan de geprogrammeerde environment- en branchvoorwaarden; dit is geen native uitvoering van authorize/publish. Administrator bypass is eigenaarsbewijs, niet onafhankelijk geïnspecteerd. De lijst van bypassactors is geverifieerd; daadwerkelijke exclusieve toekenning van de rol aan de eigenaar, gedelegeerde toegang en exacte PyPI-publishercombinatie blijven open. Hercontroleer alle instellingen vlak vóór een afzonderlijk geautoriseerde release. De admin-bypass in de tag-ruleset is iets anders dan de uitgeschakelde administrator bypass van het environment. Geen ref aanmaken voor deze verificatie.
+De environment- en collaborator-GET's zijn via de connector niet toegankelijk. De aangeleverde CLI-velden voldoen aan de geprogrammeerde environment- en branchvoorwaarden; dit is geen native uitvoering van authorize/publish. Administrator bypass is eigenaarsbewijs, niet onafhankelijk geïnspecteerd. De lijst van bypassactors is geverifieerd; de daaropvolgende eigenaars-CLI bevestigt uitsluitend HiDiHo01 als administrator, en de aangeleverde PyPI-vermelding bevestigt de exacte publishercombinatie. Zie de aanvullende verificatiemijlpaal hieronder; gedeelde of gedelegeerde toegang blijft onbewezen. Hercontroleer alle instellingen vlak vóór een afzonderlijk geautoriseerde release. De admin-bypass in de tag-ruleset is iets anders dan de uitgeschakelde administrator bypass van het environment. Geen ref aanmaken voor deze verificatie.
 
 CI op dfc3f30692f2faa01fff4e3254eff4fa26cce324: [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48361482801/job/148508913299), [packagevalidatie](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48361482832), [Hassfest](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48361482829), [Python next smoke](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48361482956) en [Pages-build](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48361482610) geslaagd. 206 offline tests, 553/553 statements en 126/126 branches, vijf upstream waarschuwingen, 54 synthetische publicatiescenario's, 154 Python-next-tests, 23 Dependabot-scenario's, drie audits zonder bekende kwetsbaarheden. Minimale Core-procesproef zonder NED-entry geslaagd; geen lokale functionele eigenaarstest. Zes oorspronkelijke reviewthreads opgelost, geen nieuwe open threads; formele menselijke goedkeuring niet vastgesteld. PR #56 is inmiddels open en niet-draft (statuswijziging niet door AI uitgevoerd). Nieuwe documentatierevisies vereisen eigen CI. Geen wijziging van instellingen, autorisatieref, publicatie of faseacceptatie; BL-003/014/015/016 blijven open.
+
+## Aanvullende publisher- en administratorverificatie — 9 december 2026
+
+De eigenaar leverde de PyPI-publishervermelding aan en bevestigde expliciet dat alle vijf instellingen overeenkomen. Vastgelegde waarden (eigenaarsbewijs, geen onafhankelijke PyPI-accountinspectie):
+
+| Veld | Vastgestelde waarde |
+| --- | --- |
+| Pending project name | ned-api |
+| Publisher | GitHub |
+| Owner | HiDiHo01 |
+| Repository | ha-Nationaal-Energie-Dashboard |
+| Workflow | pypi-publish.yaml |
+| Environment | pypi |
+
+De eigenaar leverde tevens de uitvoer van de paginerende, op adminpermission gefilterde GitHub collaborator-GET aan: uitsluitend login HiDiHo01, role_name=admin, admin=true. Een afzonderlijke onafhankelijke permission-GET bevestigt permission=admin voor HiDiHo01. De volledige collaboratorlijst is niet zelfstandig toegankelijk via de connector. Dit bevestigt exclusieve administratieve roltoekenning binnen de gerapporteerde repositorytoegang op het moment van controle; het sluit gedeelde/gedelegeerde credentials of andere toegang buiten deze lijst niet uit. De bestaande tag-ruleset 29124617 is opnieuw onafhankelijk gecontroleerd: active, exact refs/tags/ned-api-pypi-approved, lege exclusions, creation/update/deletion/non_fast_forward, één RepositoryRole 5 (always). De autorisatieref geeft opnieuw HTTP 404. Geen tag aanmaken.
+
+De initiële configuratiecontrole is hiermee op basis van gecombineerd eigenaarsbewijs en onafhankelijke GitHub-controles afgerond. Hercontroleer instellingen, bevoegdheden, naamstatus en exacte main-SHA vóór een afzonderlijk geautoriseerde release. Geen claim op naamreservering, native approval, OIDC-uitwisseling, geslaagde upload of publieke installatie.
+
+CI op af5b2993fc54414adc2fe56f49a1918cd44e0792: [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48366117426/job/148525427369), [packagevalidatie](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48366117342), [Hassfest](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48366117367), [Python next smoke](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48366117335) en [Pages-build](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/48366117392) geslaagd. 206 offline tests, 553/553 statements, 126/126 branches, vijf upstream waarschuwingen, 54 synthetische publicatiescenario's, 23 Dependabot-scenario's, drie audits zonder bekende kwetsbaarheden, minimale Core-procesproef zonder NED-entry geslaagd. Zes reviewthreads opgelost, geen nieuwe open threads; menselijke goedkeuring niet vastgesteld. CI-bewijs is revisiegebonden. PR #56 blijft open en niet-draft. BL-003/014/015/016, alle fasepoorten, lokale runtimeacceptatie, functionele eigenaarstest en expliciete publicatietoestemming blijven open. Geen instellingenwijziging, merge of publicatie.
