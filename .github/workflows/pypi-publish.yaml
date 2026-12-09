@@ -45,7 +45,9 @@ jobs:
           version: '0.13.9'
           enable-cache: false
       - name: Validate release gate offline
-        run: bash scripts/test_pypi_gate.sh
+        run: |
+          bash scripts/test_pypi_gate.sh
+          python -m unittest scripts.test_check_release_toolchain
       - name: Read exact package version
         shell: bash
         run: |

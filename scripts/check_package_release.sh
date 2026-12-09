@@ -24,17 +24,8 @@ tool_python="$work/tools/bin/python"
 uv pip install --python "$tool_python" --require-hashes --only-binary :all: --no-deps \
     --requirement tools/pypi-validation/requirements.txt
 uv pip check --python "$tool_python"
-"$tool_python" -I - "$source_package/pyproject.toml" <<'PY'
-import sys
-import tomllib
-from importlib.metadata import version
-from pathlib import Path
-
-project = tomllib.loads(Path(sys.argv[1]).read_text())
-assert project["build-system"]["requires"] == [f'uv_build=={version("uv-build")}']
-assert version("twine") == "6.2.0"
-print("Hash-locked build backend and Twine versions verified.")
-PY
+"$tool_python" -I scripts/check_release_toolchain.py \
+    tools/pypi-validation/requirements.in "$source_package/pyproject.toml"
 mkdir -p "$out/dist"
 # The fresh tool venv is hash-verified above. The build itself uses no index.
 uv build --offline --no-build-isolation --python "$tool_python" --no-sources \
