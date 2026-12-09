@@ -312,11 +312,11 @@ Bron: door de eigenaar aangeleverde geschoonde NED-correspondentie; mailheaders,
 | Historie | Regelmatige correcties met gecertificeerde bronnen zoals CBS; bronvertraging maanden tot jaren mogelijk | Herlees waar passend, geen dubbeltelling; lastupdate alleen bewijst geen inhoudelijke wijziging. Revisiesleutel en selectievolgorde blijven onbekend. |
 | Limiet | 200 verzoeken per 5 minuten voor alle accounts zonder uitzondering | Behoud lokaal 120 pogingen/300 s; geen verhoging of claim over gedeelde quota over processen/keys/IP. |
 
-Bronverwijzingen van NED: [datacatalogus](https://ned.nl/nl/datacatalogus), [API-changelog](https://ned.nl/nl/changelog-api), [contact](https://ned.nl/nl/contact) voor ontbrekende data. Overige vragen worden door NED aan het IT-team doorgezet.
+Bronverwijzingen van NED: [datacatalogus](https://ned.nl/nl/datacatalogus), [API-changelog](https://ned.nl/nl/changelog-api), [contact@ned.nl](mailto:contact@ned.nl) voor ontbrekende data. Overige vragen worden door NED aan het IT-team doorgezet.
 
 SEM-001, afronding/precisie, emissiemix en datasetafhankelijke veldbeschikbaarheid, OpenAPI-correctie, response-tijdzone-ID, oorzaken van TZ-002/TZ-003, queryfiltergrenzen, revisiesleutel/-volgorde/-verwijdering, forecastdekking, autorisatie, pagineringsstabiliteit, technische quota-scope en Retry-After blijven open. Geen fasevrijgave.
 
-De vijf actieve vermogenssensoren blijven onafhankelijk van ongebruikte metrieken. Synthetische tests zijn geen bewijs van upstream-herstel, publicatielatency of een afgeronde BL-003. Geen nieuwe live requests.
+De vijf actieve vermogenssensoren blijven onafhankelijk van ongebruikte metrieken. De bestaande onderzoeksdiagnostiek wijst numerieke percentages buiten [0, 1] af en behoudt nul, null en ontbrekend afzonderlijk; voor type 27 onderscheidt de emissiediagnostiek factor 0 met nul of niet-nul emission, zonder afleiding van waarden bij ontbrekende factor. De bestaande positieve kilogram/ton-categorieën en diagnostische 1%-band blijven voor vergelijkbaarheid behouden. Offline regressies toetsen ook exacte UTC-grenzen bij 92/96/100 kwartieren en herlezing van gecorrigeerde kwartierwaarden; dit is geen implementatie van een historische opslag- of revisieselectieprovider. Synthetische tests zijn geen bewijs van upstream-herstel, publicatielatency of een afgeronde BL-003. Geen nieuwe live requests.
 
 ## Handmatige authenticatieobservaties — 25 november 2026
 

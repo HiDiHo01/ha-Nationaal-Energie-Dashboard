@@ -3,8 +3,8 @@
 | Eigenschap | Waarde |
 | --- | --- |
 | Ontwerpversie | 1.0.0 |
-| Documentdatum | 4 december 2026 |
-| Status | Ontwerp met gedeeltelijk geïmplementeerde API-basis op main en geteste, nog niet gemergede lokale alpha in PR #39; volledige faseacceptatie open |
+| Documentdatum | 9 december 2026 |
+| Status | Ontwerp met gedeeltelijk geïmplementeerde API-basis en gemergde lokale alpha uit PR #39; aanvullende contractbevestiging 9 december; volledige faseacceptatie open |
 | Repository | [HiDiHo01/ha-Nationaal-Energie-Dashboard](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard) |
 | Doelarchitectuur | Home Assistant Custom Integration |
 | Kwaliteitsdoel | Platinum |
@@ -20,10 +20,10 @@
 
 | Onderdeel | Aantoonbare stand | Gevolg |
 | --- | --- | --- |
-| main (0527b3a) | Zelfstandige generieke async HTTPS-library, offline tests en distributieproef; geen installeerbare integratie op main | Fase 0/1 gedeeltelijk gereed |
-| [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39) op 93095c8 | Afgebakende lokale alpha 0.1.0a1: vijf nationale vermogenssensoren, config flow, reauth/reconfigure, native coordinator-lifecycle en lokale wheel/launcher | Niet gemerged; geen publieke release of volledige faseacceptatie |
-| [Baseline CI #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010) | Geslaagd op 93095c8, inclusief pre-commit, offline tests, wheelbouw, native requirements en dependency-audit; Hassfest, Python-next en Pages-workflow eveneens geslaagd | Herbeoordeel de resterende reviewthreads tegen de exacte log en commit; eigenaarstest en gecombineerde CI na integratie blijven vereist |
-| [PR #46](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/46) op fcd3fa5 (vóór deze planwijziging) | Schriftelijke NED-bevestiging en documentatieonderzoek; [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/47262823909), Python-next en Pages geslaagd | Nog niet gemerged; bewijs niet extrapoleren naar nieuwe commits |
+| main (d3bfc58, basis vervolgwerk) | Zelfstandige async HTTPS-library en vijf vermogenssensoren uit de gemergde lokale alpha; geen publieke installeerbare release | Fase 0/1 gedeeltelijk gereed |
+| [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39) op 93095c8 | Afgebakende lokale alpha 0.1.0a1: vijf nationale vermogenssensoren, config flow, reauth/reconfigure, native coordinator-lifecycle en lokale wheel/launcher | Gemerged op 4 december 2026 (6a2e787); geen publieke release of volledige faseacceptatie |
+| [Baseline CI #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010) | Geslaagd op 93095c8, inclusief pre-commit, offline tests, wheelbouw, native requirements en dependency-audit; Hassfest, Python-next en Pages-workflow eveneens geslaagd | Historisch CI-bewijs op 93095c8; laatste PR-head 186769e met vier geslaagde workflows; eigenaarstest blijft vereist |
+| [PR #46](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/46) op fcd3fa5 (vóór deze planwijziging) | Schriftelijke NED-bevestiging en documentatieonderzoek; [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/47262823909), Python-next en Pages geslaagd | Gemerged op 4 december 2026 (72aa3e6); bewijs niet extrapoleren naar nieuwe commits |
 | BL-003 | Aanvullende contractbevestiging 9 december: fractie, CO₂-formule, tijdzones/DST, halfopen intervallen, actualisatie en quota; resterende vragen open | Volg toepasselijke contract- en fasepoorten |
 
 De vastgelegde alpha-baseline is Core 2026.11.3 / Python 3.14.10; dit is geen nieuwe releasepin. Controleer vóór een volgende release de dan actuele stable volgens §1.2/1.3. De [officiële HA-referenties voor data-updates](https://contributors.home-assistant.io/core/integrations/fetching-data/), [config entries](https://contributors.home-assistant.io/core/integrations/config-entries/), [sensoren](https://contributors.home-assistant.io/core/entities/sensor/) en [Quality Scale](https://contributors.home-assistant.io/core/quality-scale/) zijn op 4 december geraadpleegd; valideer bij concrete wijzigingen ook de gepinde Core-tag.
@@ -1272,7 +1272,7 @@ Baseline CI 45522148253 op commit 7a5956d: 199/199 offline tests, 537/537 statem
 
 ## Actualisatie — 4 december 2026
 
-Op 4 december 2026 door de eigenaar aangeleverde leveranciersreactie: emission in kg CO₂, emissionfactor in kg CO₂/kWh, ValidFrom en ValidTo altijd UTC; voor capacity, volume en percentage verwijst NED naar de [definities](https://ned.nl/nl/definities), voor overige vragen naar de [handleiding](https://ned.nl/nl/handleiding-api). Beide openbare pagina’s op 4 december geraadpleegd. De e-mail is niet onafhankelijk geauthenticeerd. De eenheidsvraag van SEM-002 is bevestigd; OpenAPI-correctie, afronding, mixbetekenis, percentage-schaal, SEM-001, TZ-001/002/003, filters, revisies, forecastdekking, autorisatie en limietdetails blijven open. UTC-responsevelden bevestigen geen correcte kalendergrenzen of querytijdzone. Geen nieuwe live probe of scope-uitbreiding.
+Historische stand op 4 december 2026, aangevuld door de registratie van 9 december hieronder. Door de eigenaar aangeleverde leveranciersreactie: emission in kg CO₂, emissionfactor in kg CO₂/kWh, ValidFrom en ValidTo altijd UTC; voor capacity, volume en percentage verwijst NED naar de [definities](https://ned.nl/nl/definities), voor overige vragen naar de [handleiding](https://ned.nl/nl/handleiding-api). Beide openbare pagina’s op 4 december geraadpleegd. De e-mail is niet onafhankelijk geauthenticeerd. De eenheidsvraag van SEM-002 is bevestigd; OpenAPI-correctie, afronding, mixbetekenis, percentage-schaal, SEM-001, TZ-001/002/003, filters, revisies, forecastdekking, autorisatie en limietdetails blijven open. UTC-responsevelden bevestigen geen correcte kalendergrenzen of querytijdzone. Geen nieuwe live probe of scope-uitbreiding.
 
 [Baseline CI 45527511010](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45527511010/job/138914399504) op 93095c8: 205/205 offline tests, 553 statements en 126 branches volledig gedekt, vijf upstream waarschuwingen; alle vier workflows geslaagd. Native wheelinstallatie, hashpreflight, negatieve manifest-/wheelproeven en twee Core-start/stopcycli met minimale localhost-configuratie en verplichte frontend geslaagd; beide omgevingen geaudit zonder bekende kwetsbaarheden. Geen NED-entry of live NED-verzoeken. Volledige default_config, browser, lokale eigenaarstest en publieke installatie blijven onbewezen. Nieuwe documentatierevisies vereisen eigen CI.
 

@@ -10,7 +10,7 @@ This project develops a custom integration for [Home Assistant](https://www.home
 
 > **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. The limited local alpha has been tested offline; no public installable release is available yet.
 
-The development branch contains a limited local alpha (0.1.0a1): real credential validation, an independent UTC quarter-hour parser and five national power sensors. Use only the exact matching locally built wheel for the test installation; no HACS installation or public release. CO₂, forecast and the estimated renewable share remain reserved until their contract conditions are met. All four workflows passed on 93095c8; local wheel verification and functional owner testing remain required; BL-003 and the general phase gates remain open.
+The main branch contains a limited local alpha since the merge of PR #39 (0.1.0a1): real credential validation, an independent UTC quarter-hour parser and five national power sensors. Use only the exact matching locally built wheel for the test installation; no HACS installation or public release. CO₂, forecast and the estimated renewable share remain reserved until their contract conditions are met. All four workflows passed on 93095c8; local wheel verification and functional owner testing remain required; BL-003 and the general phase gates remain open.
 
 Review remediation R39-01–08: status-first error handling, Retry-After, per-attempt budget, independent dataset availability and receipt timestamp. Use the controlled local launcher for the separate test environment. Native lifecycle, wheel preflight and minimal Core process checks passed on 93095c8. No new live probes or release.
 
@@ -24,7 +24,7 @@ R39-09–12 and CodeRabbit: periodic polling only for active entity contexts (fi
 
 ## Energy data
 
-According to the source description, the NED API provides the data below. The tested national P0 quarter-hour queries have been validated for structure and coverage; further contract and measurement semantics validation remains pending. Integration support is not implemented yet.
+According to the source description, the NED API provides the data below. The tested national P0 quarter-hour queries have been validated for structure and coverage; further contract and measurement semantics validation remains pending. Five national power sensors are implemented; other features remain planned.
 
 | Data | Description |
 | --- | --- |
