@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 from scripts import ned_contract_extended as extended
@@ -125,6 +125,10 @@ class ExtendedTests(unittest.TestCase):
             ("capacity", "NaN"),
             ("capacity", "invalid"),
             ("capacity", float("inf")),
+            ("percentage", -0.01),
+            ("percentage", 1.01),
+            ("percentage", True),
+            ("percentage", float("nan")),
         ):
             document = self._response(query)
             records = document["hydra:member"]
@@ -156,6 +160,45 @@ class ExtendedTests(unittest.TestCase):
             redirect_stdout(io.StringIO()),
         ):
             self.assertFalse(extended.observe("synthetic", query))
+
+    def test_percentage_bounds_and_missing(self) -> None:
+        """Accept both fraction endpoints and distinguish null from missing."""
+        records: list[dict[str, object]] = [
+            {"percentage": 0},
+            {"percentage": 0.25},
+            {"percentage": 1},
+            {"percentage": None},
+            {},
+        ]
+        counts = extended._metric_counts(records)  # pylint: disable=protected-access
+        self.assertEqual(
+            counts["percentage"],
+            {"missing": 1, "null": 1, "zero": 1, "negative": 0, "above_one": 0},
+        )
+
+    def test_confirmed_calendar_boundaries(self) -> None:
+        """Check exact UTC endpoints, contiguous quarters and DST day lengths."""
+        for day, lower, upper, count in (
+            (date(2026, 3, 29), "2026-03-28T23:00Z", "2026-03-29T22:00Z", 92),
+            (date(2026, 12, 7), "2026-12-06T23:00Z", "2026-12-07T23:00Z", 96),
+            (date(2026, 10, 25), "2026-10-24T22:00Z", "2026-10-25T23:00Z", 100),
+        ):
+            with self.subTest(day=day):
+                query = extended.Query(
+                    type_id=2, classification=2, day=day, timezone_id=1
+                )
+                intervals = query.intervals()
+                self.assertEqual(len(intervals), count)
+                self.assertEqual(intervals[0][0], datetime.fromisoformat(lower))
+                self.assertEqual(intervals[-1][1], datetime.fromisoformat(upper))
+                self.assertTrue(
+                    all(
+                        end == next_start
+                        for (_, end), (next_start, _) in zip(
+                            intervals[:-1], intervals[1:], strict=True
+                        )
+                    )
+                )
 
     def test_timezone_scope(self) -> None:
         """Select only the six fixed timezone scenarios and reject unknown scopes."""
@@ -289,6 +332,9 @@ class ExtendedTests(unittest.TestCase):
             {"capacity": 4004, "volume": 1000, "emissionfactor": 0.2, "emission": 25},
             {"capacity": 0, "volume": 0, "emissionfactor": 0.2, "emission": 0},
             {"capacity": None, "volume": 1000},
+            {"volume": 1000, "emissionfactor": 0, "emission": 0},
+            {"volume": 1000, "emissionfactor": 0, "emission": 10},
+            {"volume": 1000, "emissionfactor": None, "emission": 0},
         ]
         self.assertEqual(
             extended._semantic_counts(records, query),  # pylint: disable=protected-access
@@ -297,14 +343,16 @@ class ExtendedTests(unittest.TestCase):
                     "exact": 2,
                     "within_3_kw": 1,
                     "outside_3_kw": 1,
-                    "unavailable": 1,
+                    "unavailable": 4,
                 },
                 "emission_unit_hypothesis": {
                     "kg_within_1_percent": 1,
                     "tonne_within_1_percent": 1,
                     "neither": 1,
                     "nonpositive": 1,
-                    "unavailable": 1,
+                    "zero_factor_zero_emission": 1,
+                    "zero_factor_nonzero_emission": 1,
+                    "unavailable": 2,
                 },
             },
         )

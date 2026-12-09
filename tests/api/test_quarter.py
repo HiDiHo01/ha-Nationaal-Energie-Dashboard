@@ -200,3 +200,26 @@ async def test_invalid_record(field: str, value: object) -> None:
         get.return_value = _response([record])
         await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
     get.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_half_open_day_and_corrected_snapshot() -> None:
+    """Accept both boundary quarters and reread corrected capacity independently."""
+    client = NedQuarterClient(MagicMock(spec=ClientSession), NedRequestBudget())
+    last_start = _START + 95 * _QUARTER
+    with patch(
+        "ned_api.transport.NedTransport.async_get", new_callable=AsyncMock
+    ) as get:
+        get.side_effect = [
+            _response([_record(), _record(start=last_start)]),
+            _response([_record(capacity=42), _record(start=last_start)]),
+            _response([_record(start=last_start + _QUARTER)]),
+        ]
+        first = await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
+        revised = await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
+        with pytest.raises(NedResponseError, match="Invalid UTC quarter"):
+            await client.async_read_day("synthetic-key", NedPowerDataset.SOLAR, _DAY)
+    assert first[0].valid_from == revised[0].valid_from == _START
+    assert revised[-1].valid_to == _START + timedelta(days=1)
+    assert first[0].capacity_kw == 1234
+    assert revised[0].capacity_kw == 42
+    assert len(first) == len(revised) == 2

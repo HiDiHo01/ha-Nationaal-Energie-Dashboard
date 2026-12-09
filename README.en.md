@@ -130,3 +130,5 @@ Report bugs and feature requests through [GitHub Issues](https://github.com/HiDi
 ## Disclaimer
 
 This is an independent project, not an official integration of Nationaal Energie Dashboard or Home Assistant. Energy data availability, timeliness and accuracy depend on the source and the dataset.
+
+On 9 December 2026 NED additionally confirmed percentage as a fraction in [0, 1], the direct CO₂ formula and zero/null factor, timezone IDs 0/1, half-open validity and 23/24/25-hour days. NED refreshes hourly without guaranteed publication frequency or maximum delay; the local 30-minute cutoff can therefore cause unavailability. Historical values may be corrected. The quota is 200 requests per five minutes for all accounts; the local budget remains 120. The active alpha remains limited to power.

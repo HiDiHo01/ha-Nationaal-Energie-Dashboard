@@ -111,3 +111,5 @@ Run only under that authorization:
 - No arbitrary datasets, pagination, CO₂, forecasts, energy aggregation, revision selection or production guarantee. Full contract acceptance BL-003 remains open.
 
 See the [package reference](../../../packages/ned-api/README.md), [contract investigation](../../API_REFERENCE.md) and [review evidence](../../PR39_REVIEW.md). No package publication or new live test is implied by these instructions.
+
+On 9 December 2026 NED additionally confirmed percentage as a fraction in [0, 1], the direct CO₂ formula and zero/null factor, timezone IDs 0/1, half-open validity and 23/24/25-hour days. NED refreshes hourly without guaranteed publication frequency or maximum delay; the local 30-minute cutoff can therefore cause unavailability. Historical values may be corrected. The quota is 200 requests per five minutes for all accounts; the local budget remains 120. The active alpha remains limited to power.

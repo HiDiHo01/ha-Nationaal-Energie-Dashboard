@@ -130,3 +130,5 @@ Meld fouten en functievoorstellen via [GitHub Issues](https://github.com/HiDiHo0
 ## Disclaimer
 
 Dit is een onafhankelijk project en geen officiële integratie van het Nationaal Energie Dashboard of Home Assistant. De beschikbaarheid, actualiteit en nauwkeurigheid van energiedata zijn afhankelijk van de bron en de betreffende dataset.
+
+Op 9 december 2026 bevestigde NED aanvullend percentage als fractie [0, 1], de directe CO₂-formule en factor 0/null, tijdzone-ID 0/1, halfopen geldigheid en 23/24/25-uursdagen. NED actualiseert ieder uur zonder gegarandeerde publicatiefrequentie of maximale vertraging; de lokale 30-minutengrens kan dus onbeschikbaarheid geven. Historie kan worden gecorrigeerd. De limiet is 200 verzoeken per vijf minuten voor alle accounts; het lokale budget blijft 120. De actieve alpha blijft beperkt tot vermogen.

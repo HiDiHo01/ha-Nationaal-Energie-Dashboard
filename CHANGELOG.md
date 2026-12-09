@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- 9 december 2026: aanvullende schriftelijke NED-contractbevestiging (percentage, directe CO₂-formule en factor 0/null, UTC/DST, halfopen intervallen, uuractualisatie zonder SLA, revisies en quota). Offline contractdiagnostiek en regressies uitgebreid; vijf actieve sensoren, requestbudget en fasepoorten ongewijzigd. Geen nieuwe live-probe of release.
+
 - Tweetalige zelfstandige Python-packagehandleiding toegevoegd voor lokale wheelinstallatie, offline importcontrole, begrensd gebruiksvoorbeeld en API-beperkingen. Geen runtimewijziging, live test of publicatie.
 
 - AI-gegenereerd dashboardconcept met fictieve waarden toegevoegd aan beide README-versies; geen nieuwe functionaliteit of releaseclaim.
@@ -52,6 +54,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- 9 December 2026: additional written NED contract confirmation (percentage, direct CO₂ formula and zero/null factor, UTC/DST, half-open intervals, hourly refresh without SLA, revisions and quota). Offline contract diagnostics and regression cases extended; five active sensors, request budget and phase gates unchanged. No new live probe or release.
 
 - Added bilingual standalone Python package guides for local wheel installation, offline import check, bounded usage example and API limitations. No runtime change, live test or publication.
 
