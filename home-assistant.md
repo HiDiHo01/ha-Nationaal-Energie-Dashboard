@@ -78,3 +78,7 @@ AI controleert dit document bij iedere relevante taak, faseovergang, Core-upgrad
 - 2026-11-24: NL/EN-beleid en custom-integration-vertaalstructuur gecontroleerd tegen Core 2026.11.3; documentatievalidator voorbereid. Runtimevertaaltests blijven open.
 
 - 2026-11-24: initiële technische referentie aangemaakt op basis van bestaande projectregels en gecontroleerde officiële referentielinks. Geen runtimevalidatie uitgevoerd; fase 0 blijft open.
+
+## Aanvullende NED-contractkennis — 9 december 2026
+
+Zie [API_REFERENCE.md](docs/API_REFERENCE.md#leveranciersverduidelijking). De uuractualisatie heeft geen gegarandeerde publicatiefrequentie of maximale vertraging; documenteer het lokale halfopen freshness-venster van 30 minuten als voorlopig en laat ontbrekende/verouderde waarden unavailable. Behoud de vijf minuten polling en het interne procesbudget van 120/300 s tegenover de bevestigde externe limiet 200/300 s. Historische correcties zijn mogelijk; geen dubbeltelling of onbewezen revisievolgorde. Geen uitbreiding van actieve sensoren of faseacceptatie.

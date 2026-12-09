@@ -5,7 +5,7 @@ rules:
     comment: "Planned response actions are outside the current alpha."
   appropriate-polling:
     status: todo
-    comment: "Five-minute polling, active listener contexts and attempt budget tested on 93095c8; supplier quota and owner validation pending."
+    comment: "Five-minute polling, active listener contexts and attempt budget tested on 93095c8; 200/5 min confirmed 2026-12-09; quota scope, freshness policy and owner validation pending."
   brands:
     status: todo
     comment: "Marketplace branding not validated."
@@ -108,7 +108,7 @@ rules:
     comment: "No device discovery or changing host address for the fixed API origin."
   docs-data-update:
     status: todo
-    comment: "Polling and freshness documented; latency and final test proof pending."
+    comment: "Hourly refresh without publication or latency guarantees confirmed; provisional 30-minute cutoff documented; owner validation pending."
   docs-examples:
     status: todo
     comment: "Full user examples beyond alpha test not completed."
