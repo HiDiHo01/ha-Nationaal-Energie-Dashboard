@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- Twine 7.0.0 in de afzonderlijke release-toolchain; exacte geïnstalleerde toolversies gecontroleerd tegen de canonieke directe pins en backendmetadata, met regressietests. Hash-lock en publicatiepoorten behouden; geen runtimewijziging of upload.
+
 - Verplichte ontwikkelregel: altijd ontwikkelen voor de nieuwste officieel stabiele Home Assistant Core-release, met baselinecontrole vóór iedere ontwikkeltaak en oplevering, gecontroleerde gekoppelde upgrades en behoud van alle kwaliteits- en publicatiepoorten.
 
 - Kandidaatbaseline Home Assistant Core en pytest-homeassistant 2026.12.1; Python 3.14.10 en minimum 3.14.2 ongewijzigd. Nieuwe lock- en volledige CI-validatie vereist; geen release of fasevrijgave.
@@ -62,6 +64,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- Twine 7.0.0 in the separate release toolchain; verify exact installed tool versions against canonical direct pins and backend metadata, with regression tests. Retain the hash lock and publication gates; no runtime change or upload.
 
 - Mandatory development rule: always target the latest officially stable Home Assistant Core release, checking the baseline before every development task and delivery, upgrading coupled dependencies under review, and retaining all quality and publication gates.
 

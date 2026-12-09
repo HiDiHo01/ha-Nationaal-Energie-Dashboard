@@ -45,7 +45,9 @@ jobs:
           version: '0.13.9'
           enable-cache: false
       - name: Validate release gate offline
-        run: bash scripts/test_pypi_gate.sh
+        run: |
+          bash scripts/test_pypi_gate.sh
+          python -m unittest scripts.test_check_release_toolchain
       - name: Read exact package version
         shell: bash
         run: |
@@ -104,7 +106,7 @@ jobs:
           github.triggering_actor == github.repository_owner &&
           inputs.expected_sha == github.sha &&
           inputs.expected_version == steps.candidate.outputs.version
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.candidate.outputs.artifact_name }}
           path: ${{ runner.temp }}/ned-package/
@@ -228,7 +230,7 @@ jobs:
     env:
       PACKAGE_VERSION: ${{ needs.build.outputs.version }}
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.build.outputs.artifact_name }}
           path: release
@@ -271,7 +273,7 @@ jobs:
       - *name_check
       - *release_gate
       - name: Publish verified distributions using Trusted Publishing
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: release/dist/
           repository-url: https://upload.pypi.org/legacy/
