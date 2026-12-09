@@ -13,8 +13,8 @@ Issues = "https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/issues"
 
 [dependency-groups]
 dev = [
-    "homeassistant==2026.11.3",
-    "pytest-homeassistant==2026.11.3",
+    "homeassistant==2026.12.1",
+    "pytest-homeassistant==2026.12.1",
     "pytest>=9,<10",
     "pytest-asyncio",
     "pytest-cov==7.1.0",

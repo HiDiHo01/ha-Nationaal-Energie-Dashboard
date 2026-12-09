@@ -7,7 +7,7 @@
 | [python-next-smoke.yaml](python-next-smoke.yaml) | Push, PR, handmatig | Niet-blokkerende volgende Python-generatie, zelfstandige API-library |
 | [hassfest.yaml](hassfest.yaml) | Push, PR, handmatig | Officiële Hassfest-validatie zodra manifest bestaat |
 | [hacs.yaml](hacs.yaml) | Handmatig, gepubliceerde release | Marketplace-validatie zonder genegeerde checks |
-| [baseline-watch.yaml](baseline-watch.yaml) | Dagelijks 07:17 UTC, handmatig | Signaleer afwijkende Core-stablebaseline |
+| [baseline-watch.yaml](baseline-watch.yaml) | Dagelijks 07:17 UTC, handmatig | Signaleer afwijkende Core-stablebaseline; gecontroleerde upgrade vóór verdere Core-afhankelijke ontwikkeling volgens [AGENTS.md](../../AGENTS.md#41-home-assistant-versiebeleid) |
 | [dependabot-automerge.yaml](dependabot-automerge.yaml) | Dependabot-PR naar main | Gecontroleerde squash-merge van geschikte minor/patchupdates na verplichte CI |
 | [api-contract.yaml](api-contract.yaml) | Handmatig, main, expliciete bevestiging | Zes kwartiersemantiekverzoeken (semantics, standaard), twee dagaggregatieverzoeken (daily), zes tijdzoneverzoeken (timezone) of maximaal 18 read-only NED-requests (full) met beveiligde environment-secret; zie [API-contract](../../docs/API_REFERENCE.md) |
 | [pages.yaml](pages.yaml) | PR, push naar main (sitewijzigingen), handmatig | Gelockte Jekyll-build, gem-audit, NL/EN- en linkvalidatie; uitsluitend main deployen via GitHub Pages, daarna afzonderlijke publieke HTTPS-controle |
