@@ -1,2 +1,2 @@
 twine==7.0.0
-uv-build==0.13.13
+uv-build==0.13.14
