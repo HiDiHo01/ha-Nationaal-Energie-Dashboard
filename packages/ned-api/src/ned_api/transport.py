@@ -188,5 +188,7 @@ class NedTransport:
             failure = NedResponseError("HTTP response body could not be read.")
         except ClientError:
             failure = NedConnectionError("HTTP request failed at the transport layer.")
+        else:
+            failure = NedConnectionError("HTTP request ended without a response.")
         # Raise outside the handler so raw URLs/headers in exceptions are not chained.
         raise failure
