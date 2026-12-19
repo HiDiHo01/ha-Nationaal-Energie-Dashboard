@@ -12,6 +12,7 @@ python_bin="$(command -v python)"
 "$python_bin" -I -c 'import sys; from pathlib import Path; assert ".".join(map(str, sys.version_info[:3])) == Path(".python-version").read_text().strip()'
 UV_PROJECT_ENVIRONMENT="$work/venv" uv sync --locked --python "$python_bin" --project "$root"
 runtime="$work/venv/bin/python"
+"$runtime" -I "$root/scripts/check_core_json.py"
 mkdir -p "$work/project/src/ned_api_runtime_probe" "$work/wheelhouse" "$work/config/custom_components"
 cp -R "$root/custom_components/nationaal_energie_dashboard" "$work/config/custom_components/"
 find "$work/config/custom_components" -type d -name __pycache__ -prune -exec rm -rf {} +
@@ -208,7 +209,14 @@ uv pip check --python "$launch_runtime"
 # Audit the actual startup environment before the locally built NED wheel is installed.
 # The audit tool itself remains in the unchanged locked development environment.
 launch_site=$("$launch_runtime" -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
-"$runtime" -I -m pip_audit --path "$launch_site"
+# Keep the audit exit status fatal while collecting the independent, offline
+# localhost diagnostics. Never launch if the import redirect itself is missing.
+audit_status=0
+"$runtime" -I -m pip_audit --path "$launch_site" || audit_status=$?
+if (( audit_status != 0 )); then
+    echo "Startup dependency audit failed ($audit_status). Baseline remains blocked." >&2
+fi
+"$launch_runtime" -I "$root/scripts/check_core_json.py"
 
 # R39-11: exercise the actual launcher with no configured NED entry or credential.
 # Keep the localhost configuration minimal; Core's mandatory frontend is installed.
@@ -287,3 +295,4 @@ for cycle in 1 2; do
     alpha_pid=""
 done
 echo "Local alpha prepare/start/stop/restart passed with mandatory Core frontend and minimal localhost configuration; no NED entry."
+exit "$audit_status"
