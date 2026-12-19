@@ -209,6 +209,20 @@ async def test_stream_cancellation(exchange: tuple[MagicMock, MagicMock]) -> Non
     session.close.assert_not_awaited()
 
 
+@pytest.mark.asyncio
+async def test_suppressed_response_error(exchange: tuple[MagicMock, MagicMock]) -> None:
+    """Report a sanitized failure if a context manager suppresses an error."""
+    session, response = exchange
+    response.headers = {"Content-Encoding": "gzip"}
+    session.get.return_value.__aexit__.return_value = True
+    transport = NedTransport(session, "https://example.invalid")
+    with pytest.raises(NedConnectionError, match="ended without a response") as caught:
+        await transport.async_get("/resource")
+    assert caught.value.__context__ is None
+    assert caught.value.__cause__ is None
+    session.close.assert_not_awaited()
+
+
 @pytest.mark.parametrize("status", [401, 403, 429])
 @pytest.mark.asyncio
 async def test_error_status_precedes_body(
