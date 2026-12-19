@@ -32,5 +32,5 @@ jobs:
           summary = Path(os.environ['GITHUB_STEP_SUMMARY'])
           summary.write_text(f'Core baseline: {current}; upstream stable: {latest}\n')
           if current != latest:
-              raise SystemExit('Review Core and Python baseline before the next integration release.')
+              raise SystemExit('Update the Core and Python baseline under AGENTS.md before further Core-dependent development.')
           PY
