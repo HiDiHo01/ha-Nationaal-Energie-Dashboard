@@ -6,6 +6,10 @@
 
 - Twine 7.0.0 in de afzonderlijke release-toolchain; exacte geïnstalleerde toolversies gecontroleerd tegen de canonieke directe pins en backendmetadata, met regressietests. Hash-lock en publicatiepoorten behouden; geen runtimewijziging of upload.
 
+- Verplichte ontwikkelregel: altijd ontwikkelen voor de nieuwste officieel stabiele Home Assistant Core-release, met baselinecontrole vóór iedere ontwikkeltaak en oplevering, gecontroleerde gekoppelde upgrades en behoud van alle kwaliteits- en publicatiepoorten.
+
+- Kandidaatbaseline Home Assistant Core en pytest-homeassistant 2026.12.1; Python 3.14.10 en minimum 3.14.2 ongewijzigd. Nieuwe lock- en volledige CI-validatie vereist; geen release of fasevrijgave.
+
 - Beveiligingsreview PyPI: actuele intrekkingsref, hervalidatie van CI en naamstatus, numerieke eigenaar-ID, hashgebonden deployment-goedkeuring, strikte artifactallowlist en hash-gelockte buildtoolchain. Geen publicatie of fasevrijgave.
 
 - PyPI-publicatievoorbereiding voor de zelfstandige ned-api-alpha: wheel/sdist-metadata, README, licentie, onafhankelijke installatie en gesloten Trusted Publishing-workflow. Geen upload, runtimewijziging of fasevrijgave.
@@ -62,6 +66,10 @@
 ### English
 
 - Twine 7.0.0 in the separate release toolchain; verify exact installed tool versions against canonical direct pins and backend metadata, with regression tests. Retain the hash lock and publication gates; no runtime change or upload.
+
+- Mandatory development rule: always target the latest officially stable Home Assistant Core release, checking the baseline before every development task and delivery, upgrading coupled dependencies under review, and retaining all quality and publication gates.
+
+- Candidate baseline Home Assistant Core and pytest-homeassistant 2026.12.1; Python 3.14.10 and minimum 3.14.2 unchanged. New lock and full CI validation required; no release or phase acceptance.
 
 - PyPI security review: live revocation ref, CI and name revalidation, numeric owner ID, hash-bound deployment approval, strict artifact allowlist and hash-locked build tooling. No publication or phase acceptance.
 

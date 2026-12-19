@@ -4,7 +4,7 @@ Status 9 december 2026: voorbereiding onder ADR-003, geen publieke release, geen
 
 ## Kandidaat en naam
 
-- Distributie: ned-api (genormaliseerde PyPI-naam); import: ned_api. Exacte manifestpin ned-api==0.1.0a1. Python >=3.14.2, ontwikkelbaseline 3.14.10; Core 2026.11.3. Geen Home Assistant-runtime-afhankelijkheid in het package.
+- Distributie: ned-api (genormaliseerde PyPI-naam); import: ned_api. Exacte manifestpin ned-api==0.1.0a1. Python >=3.14.2, ontwikkelbaseline 3.14.10; Core-kandidaatbaseline 2026.12.1 (nieuwe CI vereist). Geen Home Assistant-runtime-afhankelijkheid in het package.
 - Runtime-dependencies: aiohttp >=3.14.5,<4 en yarl >=1.25.1,<2. Geen dependency- of versie-upgrade in dit werkpakket. De rootlock blijft leidend voor ontwikkel-CI.
 - SPDX GPL-3.0-only en byte-identieke package-LICENSE; [USAGE_TERMS.md](../USAGE_TERMS.md) blijft van toepassing. Geen aanspraak op rechten van NED, derden of officiële affiliatie.
 - Openbare naamcontrole: [project](https://pypi.org/project/ned-api/) en [JSON](https://pypi.org/pypi/ned-api/json). De directe controle in de ontwikkelomgeving was niet bereikbaar (DNS). De workflow doet uitsluitend een read-only JSON-GET, zonder credentials. HTTP 404 betekent geen openbaar project op dat moment, niet een gegarandeerd vrije of gereserveerde naam. HTTP 200 vereist onderzoek naar bestaande eigenaar en versie; een overeenkomstige repository-URL bewijst geen eigendom. Onbekende status, conflicterend project of bestaande versie blokkeert publicatie. Geen automatische naamswijziging.

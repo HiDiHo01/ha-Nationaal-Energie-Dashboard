@@ -9,6 +9,8 @@ Lees eerst [AGENTS.md](../../../AGENTS.md), [AI_POLICY.md](../../../AI_POLICY.md
 
 ## Werkwijze
 
+Volg de verplichte [latest-stable-regel](../../../AGENTS.md#41-home-assistant-versiebeleid): controleer vóór iedere ontwikkeltaak en vóór oplevering de actuele Core-stablefeed en release-tag. Bij afwijking eerst de gekoppelde Core/testplugin/Python-baseline gecontroleerd upgraden, lock en documentatie synchroniseren en alle toepasselijke CI- en runtimepoorten verifiëren. Bij blokkades geen stilzwijgende terugval of onbewezen compatibiliteitsclaim.
+
 1. Inspecteer bestaande workflows, pyproject.toml, .python-version, hacs.json en recente relevante GitHub Actions-logs. Onderscheid echte fouten van uitgestelde controles.
 2. Kies de kleinste nuttige automatisering. Vermijd dubbele runs en dummy-success. Pin third-party actions op geverifieerde SHA's, minimale rechten, begrensde looptijd en geen secrets in gewone PR-CI.
 3. Bewaak de productie-baseline en uv-lockfile. Houd de experimentele next-Python-job gescheiden en niet-blokkerend. Controleer upstream stable en Core-versiebeleid.
