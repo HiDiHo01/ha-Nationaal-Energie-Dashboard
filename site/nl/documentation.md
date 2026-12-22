@@ -8,7 +8,7 @@ other_url: /en/documentation/
 ---
 ## Installatie en vereisten
 
-Volg de lokale alpha-testinstructies in de Nederlandse repository-README; gebruik geen HACS of publieke package-index voor de alpha.
+De lokale alpha-eigenaarstest is geblokkeerd (22 december 2026) totdat de actuele Core 2026.12.3-baseline en alle securitypoorten zijn geaccepteerd. Volg daarna uitsluitend de lokale alpha-testinstructies in de Nederlandse repository-README; gebruik geen HACS of publieke package-index voor de alpha.
 
 De integratie is nog in ontwikkeling. Er is geen installeerbare release. Een beperkte lokale alpha met vijf nationale vermogenssensoren is op 4 december 2026 gemerged via [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39). Zie de [uitvoeringsroute](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/blob/main/docs/INTEGRATION_PLAN.md#0-uitvoeringsroute-vanaf-4-december-2026) voor de resterende contract- en kwaliteitsvoorwaarden. De beoogde distributie verloopt via Home Assistant Marketplace. GPL-3.0-only is gekozen om te voldoen aan de [HACS-licentievoorwaarde](https://www.hacs.xyz/docs/publish/include/#check-license). GitHub-licentieherkenning is bevestigd; daadwerkelijke catalogustoelating blijft open. De runtime-distributiestrategie is gevalideerd met een synthetische wheel; volledige productie-installatie moet nog worden aangetoond.
 

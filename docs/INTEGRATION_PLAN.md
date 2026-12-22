@@ -974,6 +974,8 @@ Bij ontwikkeltaken worden relevante [repositoryskills](../.agents/skills/README.
 
 ## 20. CI/CD en kwaliteitscontroles
 
+**22 december 2026:** de vereiste nieuwste stable is Core 2026.12.3; de pins op main zijn nog 2026.12.1. De [orjson-securityblokkade](DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026) verhindert acceptatie van de nieuwe baseline ondanks de upstream importmitigatie. Geen nieuwe Core-afhankelijke ontwikkeling of alpha-vrijgave totdat de ongewijzigde kwaliteits- en auditpoorten slagen. Zie BL-001/015/017.
+
 Dependabot controleert GitHub Actions en uv-dependencies dagelijks volgens AGENTS.md §13.3. Core en pytest-homeassistant worden uitsluitend gezamenlijk met de releasebaseline bijgewerkt. Controleer de lockfile en CI voor iedere update. Ruleset 28008175 beschermt main. De Dependabot-auto-mergeworkflow past de beperkingen van AGENTS.md §13.3 toe; echte botmergevalidatie blijft open (BL-017). Externe pre-commit-hooks worden dagelijks bijgewerkt via Dependabot; de standalone API-library volgt zodra haar manifest bestaat.
 
 ### 20.1 GitHub Actions

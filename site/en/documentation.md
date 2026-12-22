@@ -8,7 +8,7 @@ other_url: /nl/documentation/
 ---
 ## Installation and requirements
 
-Follow the local alpha test instructions in the English repository README; do not use HACS or a public package index for the alpha.
+The local alpha owner test is blocked (22 December 2026) until the current Core 2026.12.3 baseline and all security gates are accepted. Then follow only the local alpha test instructions in the English repository README; do not use HACS or a public package index for the alpha.
 
 The integration is still in development. No installable release is available. A limited local alpha with five national power sensors was merged on 4 December 2026 in [PR #39](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/39). See the [implementation roadmap](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/blob/main/docs/INTEGRATION_PLAN.md#0-uitvoeringsroute-vanaf-4-december-2026) for the remaining contract and quality requirements. Distribution through Home Assistant Marketplace is intended. GPL-3.0-only has been chosen to meet the [HACS license requirement](https://www.hacs.xyz/docs/publish/include/#check-license). GitHub license detection is confirmed; actual catalog admission remains pending. The runtime distribution strategy has been validated using a synthetic wheel; full production installation still requires verification.
 
