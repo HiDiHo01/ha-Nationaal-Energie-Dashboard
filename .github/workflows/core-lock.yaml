@@ -1,23 +1,34 @@
 name: Core lock candidate
 
 on:
-  push:
-    branches: [feature/core-2026-12-3-security-blocker]
-    paths: [.github/workflows/core-lock.yaml]
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Full commit SHA of the reviewed feature branch
+        type: string
+        required: true
+      core_version:
+        description: Exact official stable Core release
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 env:
   UV_PYTHON_DOWNLOADS: never
-  TARGET_CORE: '2026.12.3'
+  TARGET_CORE: ${{ inputs.core_version }}
 
 jobs:
   candidate:
-    if: github.repository == 'HiDiHo01/ha-Nationaal-Energie-Dashboard' && github.event.before == '0eb07883f2aa3934df138d2d1ee60eaa32bf458e'
+    if: startsWith(github.ref, 'refs/heads/feature/')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Require the reviewed source commit
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: test "$GITHUB_SHA" = "$EXPECTED_SHA"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false

@@ -8,7 +8,7 @@ Initiële referentie: 24 november 2026. De repositorybaseline staat in AGENTS.md
 
 ## 2. Upstreamversies en API-onderzoek
 
-- Bij upstream importredirects: controleer afzonderlijk de geïnstalleerde distributies en de daadwerkelijk geladen native extensie. Een geslaagde redirect is geen geslaagde dependency-audit. Zie de [Core 2026.12.3-securityblokkade](docs/DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026); geen audituitzondering of ongevalideerde dependency-override.
+- Bij upstream importredirects: controleer afzonderlijk de geïnstalleerde distributies en de daadwerkelijk geladen native extensie. Een geslaagde redirect is geen geslaagde dependency-audit. Op Core 2026.12.3 controleert de [geïsoleerde proef](scripts/check_core_json.py) of de openbare import, de native functies en de Core-decoder meteorjson gebruiken. [De distributieaudits](docs/DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026) blijven verplicht voor orjson, Pillow en de overige dependencies.
 
 - Ontwikkel altijd voor de nieuwste officieel stabiele Core-release volgens [AGENTS.md §4.1–4.2](AGENTS.md#41-home-assistant-versiebeleid). Controleer vóór iedere ontwikkeltaak en vóór oplevering de [stablefeed](https://version.home-assistant.io/stable.json), officiële release-informatie en de betreffende [Core-tag](https://github.com/home-assistant/core/tags). Bij afwijking volgt eerst de gecontroleerde Core/Python/testplugin-upgrade met eigen CI- en runtimebewijs; bij blokkades geen onbewezen compatibiliteitsclaim.
 - Controleer bij iedere API-wijziging de signatures, returntypes, async-contracten, deprecations en upstream-tests van de vastgelegde Core-versie. Gebruik de actuele officiële documentatie; blogposts of voorbeelden kunnen op een andere versie slaan.

@@ -4,13 +4,13 @@
 
 ### Nederlands
 
-- Securityblokkade vastgelegd: nieuwste stable Core 2026.12.3, maar de verplichte orjson-distributie blokkeert de audit. Geen lockwijziging, audituitzondering, alpha-vrijgave of publicatie.
+- Core, pytest-homeassistant en HACS bijgewerkt naar 2026.12.3. De afzonderlijke lockworkflow levert een controleerbare uv.lock. CI verifieert de native meteorjson-binding. De audits blokkeren vrijgave vanwege orjson en Pillow.
 
 - Twine 7.0.0 in de afzonderlijke release-toolchain; exacte geïnstalleerde toolversies gecontroleerd tegen de canonieke directe pins en backendmetadata, met regressietests. Hash-lock en publicatiepoorten behouden; geen runtimewijziging of upload.
 
 - Verplichte ontwikkelregel: altijd ontwikkelen voor de nieuwste officieel stabiele Home Assistant Core-release, met baselinecontrole vóór iedere ontwikkeltaak en oplevering, gecontroleerde gekoppelde upgrades en behoud van alle kwaliteits- en publicatiepoorten.
 
-- Kandidaatbaseline Home Assistant Core en pytest-homeassistant 2026.12.1; Python 3.14.10 en minimum 3.14.2 ongewijzigd. Nieuwe lock- en volledige CI-validatie vereist; geen release of fasevrijgave.
+- De historische kandidaat 2026.12.1 uit PR #62 gebruikte eveneens Python 3.14.10 met minimum 3.14.2.
 
 - Beveiligingsreview PyPI: actuele intrekkingsref, hervalidatie van CI en naamstatus, numerieke eigenaar-ID, hashgebonden deployment-goedkeuring, strikte artifactallowlist en hash-gelockte buildtoolchain. Geen publicatie of fasevrijgave.
 
@@ -67,13 +67,13 @@
 
 ### English
 
-- Documented the security blocker: latest stable Core 2026.12.3, but the required orjson distribution blocks the audit. No lock change, audit exception, alpha clearance or publication.
+- Updated Core, pytest-homeassistant and HACS metadata to 2026.12.3. A separate workflow generates uv.lock for review. CI verifies the native meteorjson binding. The orjson and Pillow audits block clearance.
 
 - Twine 7.0.0 in the separate release toolchain; verify exact installed tool versions against canonical direct pins and backend metadata, with regression tests. Retain the hash lock and publication gates; no runtime change or upload.
 
 - Mandatory development rule: always target the latest officially stable Home Assistant Core release, checking the baseline before every development task and delivery, upgrading coupled dependencies under review, and retaining all quality and publication gates.
 
-- Candidate baseline Home Assistant Core and pytest-homeassistant 2026.12.1; Python 3.14.10 and minimum 3.14.2 unchanged. New lock and full CI validation required; no release or phase acceptance.
+- The earlier 2026.12.1 candidate in PR #62 also used Python 3.14.10 with a minimum of 3.14.2.
 
 - PyPI security review: live revocation ref, CI and name revalidation, numeric owner ID, hash-bound deployment approval, strict artifact allowlist and hash-locked build tooling. No publication or phase acceptance.
 

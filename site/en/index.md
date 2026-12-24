@@ -8,7 +8,7 @@ other_url: /nl/
 ---
 <section class="status">
   <h2>In development</h2>
-  <p>No working integration or installable release is available yet. Marketplace admission and Platinum quality have not been demonstrated.</p>
+  <p>Security advisories for orjson and Pillow block local alpha testing on Core 2026.12.3. No installable release is available. Marketplace admission and Platinum quality have not been demonstrated.</p>
 </section>
 <h2>Planned functionality</h2>
 <div class="features">

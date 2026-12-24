@@ -57,6 +57,7 @@ jobs:
           uv sync --locked --python "$(command -v python)"
           uv pip check
           uv run --no-sync python -c 'import homeassistant; from importlib.metadata import version; print(version("homeassistant"), version("pytest-homeassistant"))'
+          .venv/bin/python -I scripts/check_core_json.py
           uv run --no-sync ruff --version
           uv run --no-sync pylint --version
           uv run --no-sync mypy --version
@@ -143,8 +144,10 @@ jobs:
         run: |
           if [[ -x .venv/bin/pip-audit ]]; then
             uv run --no-sync pip-audit
-            uv run --no-sync pip-audit --require-hashes -r tools/pypi-validation/requirements.txt
           else
             echo '::error::Dependency audit not possible: development installation incomplete.'
             exit 1
           fi
+      - name: Audit hash-locked release tools
+        if: ${{ !cancelled() && steps.lock.outcome == 'success' }}
+        run: uv run --no-sync pip-audit --require-hashes -r tools/pypi-validation/requirements.txt

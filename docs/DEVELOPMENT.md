@@ -12,7 +12,7 @@ Automatische skillactivatie is standaard: native impliciete selectie waar onders
 
 Volg [AGENTS.md §4.1](../AGENTS.md#41-home-assistant-versiebeleid): ontwikkel altijd voor de nieuwste officieel stabiele Core-release, inclusief patchnummer. Controleer vóór iedere ontwikkeltaak en vóór oplevering de officiële stablefeed en release-tag. Bij afwijking: eerst de gekoppelde Core/Python/testplugin-baseline, lock, HACS-metadata en documentatie gecontroleerd bijwerken en valideren; bij ontbrekend bewijs afhankelijke werkzaamheden blokkeren. Geen automatische publicatie, merge of wijziging van historische releases.
 
-Kandidaat-minimumversie: 2026.12.1. Deze versie is vastgepind in de ontwikkel- en testomgeving. De Python-doelversie volgt de major.minor-versie die de nieuwste stabiele Home Assistant Core-release gebruikt. Controleer bij het vaststellen van de Core-baseline de officiële release-tag: pyproject.toml (requires-python en toolversies) en .python-version (exacte ontwikkelversie). Neem de officiële minimale Python-versie over en pin de ontwikkelomgeving op de bijbehorende exacte Python-versie. Gebruik dezelfde major.minor-versie voor Ruff, Pylint, mypy en CI. Herbeoordeel deze waarden bij aanvang van iedere ontwikkeltaak en bij iedere wijziging van de stabiele Core-versie; pas oudere gepubliceerde releases niet met terugwerkende kracht aan. Kies nooit zelfstandig een nieuwere Python-generatie dan de vastgelegde Core-baseline.
+Kandidaat-minimumversie 2026.12.3, met [openstaande beveiligingsmeldingen](#securityblokkade-core-2026123--22-december-2026). Deze versie is vastgepind in de ontwikkel- en testomgeving. De Python-doelversie volgt de major.minor-versie die de nieuwste stabiele Home Assistant Core-release gebruikt. Controleer bij het vaststellen van de Core-baseline de officiële release-tag: pyproject.toml (requires-python en toolversies) en .python-version (exacte ontwikkelversie). Neem de officiële minimale Python-versie over en pin de ontwikkelomgeving op de bijbehorende exacte Python-versie. Gebruik dezelfde major.minor-versie voor Ruff, Pylint, mypy en CI. Herbeoordeel deze waarden bij aanvang van iedere ontwikkeltaak en bij iedere wijziging van de stabiele Core-versie; pas oudere gepubliceerde releases niet met terugwerkende kracht aan. Kies nooit zelfstandig een nieuwere Python-generatie dan de vastgelegde Core-baseline.
 
 Baseline 24 november 2026: Home Assistant Core 2026.11.3, Python 3.14, upstream requires-python >=3.14.2 en ontwikkelversie 3.14.10. Bronnen: [Core pyproject.toml](https://github.com/home-assistant/core/blob/2026.11.3/pyproject.toml) en [Core .python-version](https://github.com/home-assistant/core/blob/2026.11.3/.python-version).
 
@@ -20,11 +20,11 @@ De repository bevat een .python-version met de exacte ontwikkelpin. Verifieer co
 
 ## Centrale tooling
 
-[pyproject.toml](../pyproject.toml) bevat de projectmetadata, dev-dependencygroep en configuratie voor Ruff, Pylint, strict mypy, pytest en coverage. De root is een ontwikkelworkspace, geen distributiepackage. Versie 0.0.0 is uitsluitend de metadata van de nog niet uitgebrachte workspace. De runtime-library krijgt eigen buildmetadata in fase 1. De [synthetische runtime-wheelproef](../scripts/check_runtime_distribution.sh) is geslaagd in [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45482964831/job/138760699296) op Core 2026.11.3/Python 3.14.10. Draai de proef op de exacte baseline met `bash scripts/check_runtime_distribution.sh`; de tijdelijke wheelhouse wordt zonder publicatie via de native installer gebruikt. Zie [ADR-003](ARCHITECTURE.md#adr-003--zelfstandige-wheel-via-native-requirements). Dit is geen volledige integratie-installatie.
+[pyproject.toml](../pyproject.toml) bevat de projectmetadata, dev-dependencygroep en configuratie voor Ruff, Pylint, strict mypy, pytest en coverage. De root is een ontwikkelworkspace, geen distributiepackage. Versie 0.0.0 is uitsluitend de metadata van de nog niet uitgebrachte workspace. De [API-library](../packages/ned-api/pyproject.toml) heeft onafhankelijke buildmetadata. De [synthetische runtime-wheelproef](../scripts/check_runtime_distribution.sh) is geslaagd in [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45482964831/job/138760699296) op Core 2026.11.3/Python 3.14.10. Draai de proef op de exacte baseline met `bash scripts/check_runtime_distribution.sh`; de tijdelijke wheelhouse wordt zonder publicatie via de native installer gebruikt. Zie [ADR-003](ARCHITECTURE.md#adr-003--zelfstandige-wheel-via-native-requirements). Dit is geen volledige integratie-installatie.
 
-De officiële [pytest-homeassistant](https://pypi.org/project/pytest-homeassistant/2026.12.1/) testplugin volgt de kandidaatbaseline Core 2026.12.1; combineer deze niet met pytest-homeassistant-custom-component. Gebruik uv met de exacte .python-version. Gebruik de gecommitteerde [uv.lock](../uv.lock). [Baseline CI-run 45460571331](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/45460571331) bevestigt de lockfilecontrole, installatie op Python 3.14.10 en dependency-audit. Gebruik lokaal `uv sync --locked` met de vastgelegde Python- en uv-versie.
+De officiële [pytest-homeassistant 2026.12.3](https://pypi.org/project/pytest-homeassistant/2026.12.3/) vereist dezelfde Core-versie. Gebruik Python 3.14.10 en uv 0.13.9 met de gecommitteerde [uv.lock](../uv.lock). Installeer geen aanvullende pytest-homeassistant-custom-component.
 
-Na installatie van de ontwikkelomgeving en implementatie van de broncode:
+Voer de controles uit vanuit de gelockte ontwikkelomgeving.
 
 ```bash
 ruff format --check .
@@ -38,9 +38,9 @@ pip-audit
 
 De coverage-drempel bedraagt 95% voor de gecombineerde lijn- en branchdekking; de afzonderlijke branch- en modulecoverage-doelen uit het integratieplan worden aanvullend in CI bewaakt. Live contracttests zijn standaard uitgesloten. Gebruik uitsluitend voor een geautoriseerde live test `pytest -m live_api` met veilig geïnjecteerde credentials.
 
-De TOML-syntaxis, versie-uitlijning en dependency-specifiers zijn statisch gevalideerd. Een geïsoleerde smoketest met synthetische testcode op Python 3.13.5 bevestigde async-testuitvoering, standaard uitsluiting van live_api en de 95%-coveragepoort. Dit is geen integratietest. Python 3.14.10 kon eerder niet in de lokale validatieomgeving worden geïnstalleerd. GitHub Actions heeft inmiddels de exacte Python/Core-baseline en gelockte dependencies succesvol geïnstalleerd; de broncodegebonden lint-, type- en runtimecontroles staan nog open.
+De integratietests staan onder tests/integration en de zelfstandige clienttests onder tests/api. De pre-commit-hooks controleren ook de onderhoudsscripts en hun unittests.
 
-De huidige structuur bevat nog geen uitvoerbare integratie of integratietests; de afzonderlijke maintenance-tests staan onder scripts/. Maak geen publieke releases zonder toestemming.
+De volledige validatie omvat daarnaast de native wheel- en procesproeven, de drie afzonderlijke audits, Hassfest, Marketplace-validatie en packagevoorbereiding.
 
 ## Pre-commit en VS Code
 
@@ -143,7 +143,7 @@ PR #34 is gemerged op main 481c9c33957e8343a77475ec5e3a305c29e06258; [laatste PR
 
 ## Baselineonderhoud 9 december 2026
 
-Core 2026.12.1 is volgens de [stablefeed](https://version.home-assistant.io/stable.json) de nieuwste stabiele release; [upstream Core-metadata](https://github.com/home-assistant/core/blob/2026.12.1/pyproject.toml) en [.python-version](https://github.com/home-assistant/core/blob/2026.12.1/.python-version) behouden Python >=3.14.2 en 3.14.10. Core en pytest-homeassistant worden samen gepind; uv 0.13.9 blijft ongewijzigd. Reguliere lock-, test-, coverage-, security- en runtimepoorten blijven verplicht. Historische CI op 2026.11.3 is geen bewijs voor 2026.12.1. Geen wijziging van actieve sensoren, fasepoorten of publicatiemandaat.
+Core 2026.12.1 was op 9 december volgens de [stablefeed](https://version.home-assistant.io/stable.json) de nieuwste stabiele release. [upstream Core-metadata](https://github.com/home-assistant/core/blob/2026.12.1/pyproject.toml) en [.python-version](https://github.com/home-assistant/core/blob/2026.12.1/.python-version) behouden Python >=3.14.2 en 3.14.10. Core en pytest-homeassistant worden samen gepind; uv 0.13.9 blijft ongewijzigd. Reguliere lock-, test-, coverage-, security- en runtimepoorten blijven verplicht. Historische CI op 2026.11.3 is geen bewijs voor 2026.12.1. Geen wijziging van actieve sensoren, fasepoorten of publicatiemandaat.
 
 ### Dependencyreview Core 2026.12.1 — PR #62
 
@@ -167,7 +167,7 @@ Op 9 december 2026 zijn de lockdiff en de upstream [Core-requirements](https://g
 
 ## Securityblokkade Core 2026.12.3 — 22 december 2026
 
-Status: geblokkeerd; geen gevalideerde baseline-upgrade. De officiële [stablefeed](https://version.home-assistant.io/stable.json) en [release](https://github.com/home-assistant/core/releases/tag/2026.12.3) wijzen 2026.12.3 aan. De [Core-metadata](https://github.com/home-assistant/core/blob/2026.12.3/pyproject.toml) en [.python-version](https://github.com/home-assistant/core/blob/2026.12.3/.python-version) bevestigen Python >=3.14.2 en 3.14.10. De bijpassende [pytest-homeassistant 2026.12.3](https://pypi.org/project/pytest-homeassistant/2026.12.3/) is beschikbaar. De main-revisie 2c61e668e450311cc018f254939e8a8c96b12206 pint nog Core en testplugin 2026.12.1.
+Op 22 december was alleen de diagnose beschikbaar. De implementatie en het bewijs van 24 december staan hieronder. De officiële [stablefeed](https://version.home-assistant.io/stable.json) en [release](https://github.com/home-assistant/core/releases/tag/2026.12.3) wijzen 2026.12.3 aan. De [Core-metadata](https://github.com/home-assistant/core/blob/2026.12.3/pyproject.toml) en [.python-version](https://github.com/home-assistant/core/blob/2026.12.3/.python-version) bevestigen Python >=3.14.2 en 3.14.10. De bijpassende [pytest-homeassistant 2026.12.3](https://pypi.org/project/pytest-homeassistant/2026.12.3/) is beschikbaar. De main-revisie 2c61e668e450311cc018f254939e8a8c96b12206 pint nog Core en testplugin 2026.12.1.
 
 De [officiële securitymelding](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2) beschrijft de overstap op meteorjson. Core 2026.12.3 vereist echter nog steeds orjson==3.13.0, meteorjson==3.13.0 en meteorjson-orjson==0.1.0; de redirect vervangt de import, niet de distributiemetadata. De fork wordt volgens upstream onderhouden tot 31 mei 2027.
 
@@ -181,6 +181,23 @@ De [officiële securitymelding](https://www.home-assistant.io/blog/2026/12/11/cr
 
 Alle vier Dependabot-PR's en de bestaande herstelbranch rapporteren PYSEC-2026-4403, PYSEC-2026-4404, PYSEC-2026-4405 en PYSEC-2026-4406 voor orjson 3.13.0. Het historische redirectbewijs op 2026.12.2 is geen runtimebewijs voor 2026.12.3 en heft geen distributieaudit op.
 
-Volgende acceptatiepoort: een officiële stable met een niet-kwetsbare, consistent oplosbare dependencyboom; daarna Core/testplugin/Python-contract opnieuw controleren, uv.lock gecontroleerd regenereren, de lock en hashes reviewen, uv sync --locked en uv pip check uitvoeren, de native JSON-binding controleren, alle pre-commit/lint/typing/offline tests/coverage/wheel- en runtimeproeven uitvoeren en de volledige ontwikkel-, runtime- en release-toolchainaudits zonder uitzonderingen laten slagen. Verifieer toepasselijke CI op de exacte PR-revisie. Geen verwijdering van een upstream vereiste distributie, metadata-aanpassing, auditfilter, kwaliteitsversoepeling, nieuwe live NED-proef of release.
+### Kandidaat en lockreview op 24 december 2026
 
-De huidige uitvoeringsomgeving heeft geen werkende GitHub-DNS voor een lokale clone en gebruikt Python 3.13.5 in plaats van 3.14.10. Een nieuwe lock en runtimevalidatie zijn niet uitgevoerd. Dit is uitsluitend diagnose en documentatie; de bestaande pins en securitypoorten blijven ongewijzigd. Geen fasevrijgave.
+De officiële stablefeed en release bevestigen opnieuw Core 2026.12.3. PR #75 verhoogt Core, pytest-homeassistant en het HACS-minimum van 2026.12.1 naar 2026.12.3. De [upstream wijzigingen](https://github.com/home-assistant/core/compare/2026.12.1...2026.12.3) vereisen geen migratie van de gebruikte config flows, coordinators, HTTP-sessies of sensoren. De zelfstandige ned-api-library, manifestpin 0.1.0a1, Python-versies en bestaande lint- en testtooling blijven gelijk.
+
+[Core lock candidate](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/51500956100/job/159159154520) draaide op a805f7ac7d979d39a10b7decc671d2731bf64e8d met Python 3.14.10 en uv 0.13.9. De eenmalige start was beperkt tot de PR-branch, workflowwijziging en verwachte vorige SHA. De [blijvende workflow](../.github/workflows/core-lock.yaml) gebruikt alleen handmatige dispatch op een featurebranch met verwachte SHA en stable-versie, zodra beschikbaar op de standaardbranch. De runner kreeg alleen leesrechten. Lockcontrole, gelockte installatie en `uv pip check` slaagden. Reguliere CI regenereert geen lock.
+
+| Controle | Uitkomst |
+| --- | --- |
+| Artifact 17733092876 | Alleen uv.lock, ZIP-SHA256 `422630fe32c6e2b29190f328605f3c4afbe62e1c61edfa59aa1894f6467a713c` |
+| uv.lock | 628752 bytes, SHA256 `25fb553fdbb4e45b3aecfc2361fa79506c3c7d047a32ad967bf67e36a91211b1` |
+| Pakketten | 178 naar 180. Alleen Core en testplugin bijgewerkt, meteorjson 3.13.0 en meteorjson-orjson 0.1.0 toegevoegd. regex 2026.12.6 behouden. |
+| Herkomst | Alleen PyPI en de virtuele lokale workspace. URL, omvang, SHA256 en beschikbaarheid van alle 29 bestanden van de vier gewijzigde externe pakketten vergeleken met PyPI. |
+
+### Beveiliging en vrijgave
+
+De [Core-constraints](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/package_constraints.txt) vereisen zowel orjson 3.13.0 als Pillow 13.0.0. De [oorspronkelijke PR-run](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/51014540885/job/157498888344) rapporteerde naast de vier orjson-ID's ook [CVE-2026-137940](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9). Het Pillow-advies noemt 13.1.0 als gecorrigeerde versie. Die voldoet niet aan de exacte Core-pin. Ook een werkende redirect verwijdert de getroffen orjson-distributie niet.
+
+De [JSON-proef](../scripts/check_core_json.py) importeert eerst orjson in een geïsoleerd Python-proces. De proef controleert de Core-pins, de locatie van de native extensie, beide modulenamen, loads en dumps en een JSON-rondgang via de Core-decoder. CI test de ontwikkel-, wheel- en startomgeving. De [lokale launcher](../scripts/run_local_alpha.sh) herhaalt de controle bij voorbereiding en start. Bij een afwijkende binding stopt de proef vóór de start van Core. Een mislukte distributieaudit blijft fataal na de afzonderlijke localhostdiagnose. De hash-gelockte releasehulpmiddelen worden ook bij een eerdere auditfout gecontroleerd.
+
+Acceptatie blijft geblokkeerd totdat een ondersteunde stable met een consistente dependencyboom de volledige ontwikkel-, runtime- en toolchainaudits doorstaat. Herhaal de lockreview, alle kwaliteits- en runtimeproeven op de exacte nieuwe revisie en controleer de [actuele PR-resultaten](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/75/checks). Geen override, auditfilter, alpha-vrijgave of publicatie.

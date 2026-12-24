@@ -3,6 +3,7 @@
 | Workflow | Trigger | Doel |
 | --- | --- | --- |
 | [pypi-publish.yaml](pypi-publish.yaml) | Push, PR, handmatig (standaard alleen build) | Wheel en sdist valideren, openbare naamcontrole; alleen exact door eigenaar goedgekeurde main-SHA via beschermd pypi-environment en Trusted Publishing |
+| [core-lock.yaml](core-lock.yaml) | Handmatig op featurebranch met verwachte SHA en stable-versie | Genereer een uv.lock-kandidaat voor review zonder push of publicatie |
 | [ci.yaml](ci.yaml) | Push, PR, handmatig | Exacte Python/Core-baseline, uv-lockfile, dependency-installatie, pre-commit, secret-scan, linting, strict typing, offline tests, coverage, geïsoleerde runtime-wheelproef en pip-audit |
 | [python-next-smoke.yaml](python-next-smoke.yaml) | Push, PR, handmatig | Niet-blokkerende volgende Python-generatie, zelfstandige API-library |
 | [hassfest.yaml](hassfest.yaml) | Push, PR, handmatig | Officiële Hassfest-validatie zodra manifest bestaat |
@@ -12,6 +13,10 @@
 | [api-contract.yaml](api-contract.yaml) | Handmatig, main, expliciete bevestiging | Zes kwartiersemantiekverzoeken (semantics, standaard), twee dagaggregatieverzoeken (daily), zes tijdzoneverzoeken (timezone) of maximaal 18 read-only NED-requests (full) met beveiligde environment-secret; zie [API-contract](../../docs/API_REFERENCE.md) |
 | [pages.yaml](pages.yaml) | PR, push naar main (sitewijzigingen), handmatig | Gelockte Jekyll-build, gem-audit, NL/EN- en linkvalidatie; uitsluitend main deployen via GitHub Pages, daarna afzonderlijke publieke HTTPS-controle |
 | [Dependabot](../dependabot.yml) | Dagelijks | Update-PR's voor GitHub Actions, uv (directe/indirecte dependencies) pre-commit-hooks en Bundler |
+
+De afzonderlijke [lockworkflow](core-lock.yaml) controleert de aangevraagde commit, de officiële stablefeed, Python en de bestaande Core- en testpluginpins. Alleen op de runner worden beide pins aangepast. De workflow gebruikt uv 0.13.9 met de gecommitteerde lock als uitgangspunt, voert `uv lock --check`, `uv sync --locked` en `uv pip check` uit en bewaart alleen uv.lock gedurende zeven dagen. Vergelijk run-SHA, artifactdigest, bestands-SHA256, dependencywijzigingen en PyPI-hashes vóór overname met beide pins en hacs.json. De gewone CI regenereert niets.
+
+Baseline CI controleert de native meteorjson-binding in de ontwikkel-, wheel- en Core-startomgeving. De audits van de Core-startomgeving, ontwikkelomgeving en hash-gelockte releasehulpmiddelen blijven afzonderlijk blokkerend. Bij een mislukte startomgevingsaudit kan de tijdelijke localhostproef nog diagnose leveren als de redirect werkt. Het script geeft de auditfout door. Er is geen NED-entry.
 
 Gewone CI gebruikt alleen leesrechten en geen NED API-key. De afzonderlijke Dependabot-mergejob heeft beperkte schrijfbevoegdheid; geen checkout, PR-code-uitvoering of extra secrets. De gecommitteerde lockfile is verplicht. Baseline CI gebruikt dezelfde pre-commit-hooks als lokaal; alleen de afzonderlijke tests en coverage volgen daarna. Afwezige broncode of metadata wordt expliciet gemeld en vormt geen bewijs van geslaagde inhoudelijke tests. Handmatige Hassfest en Marketplace-validatie vereisen de relevante integratiebestanden. HACS en Hassfest gebruiken upstream containerimages met veranderlijke tags. De Python-next-job blijft niet-blokkerend.
 
