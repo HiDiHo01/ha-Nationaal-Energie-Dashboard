@@ -77,7 +77,7 @@ Volg hoofdstukken 21 en 22 van het integratieplan. Werk per afgebakend onderdeel
 | Integration type | `service` |
 | IoT class | `cloud_polling` |
 | Python | Volgt nieuwste stable Core; momenteel 3.14 (minimum 3.14.2, ontwikkelpin 3.14.10) |
-| Minimale Home Assistant Core-versie | 2026.12.1 (stable op 9 december 2026; kandidaatbaseline) |
+| Minimale Home Assistant Core-versie | 2026.12.3 (stable op 24 december 2026, acceptatie geblokkeerd) |
 | Transport | aiohttp, HTTPS, gedeelde sessie |
 | Configuratie | Native config entry en UI-flows |
 | Data | DataUpdateCoordinator, getypeerde immutable snapshots |
@@ -109,6 +109,8 @@ De Python-doelversie volgt de major.minor-versie die de nieuwste stabiele Home A
 Baseline 24 november 2026: Home Assistant Core 2026.11.3, Python 3.14, upstream requires-python >=3.14.2 en ontwikkelversie 3.14.10. Bronnen: [Core pyproject.toml](https://github.com/home-assistant/core/blob/2026.11.3/pyproject.toml) en [Core .python-version](https://github.com/home-assistant/core/blob/2026.11.3/.python-version).
 
 Kandidaatbaseline 9 december 2026: Home Assistant Core 2026.12.1 (release 7 december), Python 3.14, minimum 3.14.2 en ontwikkelpin 3.14.10 ongewijzigd. Bronnen: [stablefeed](https://version.home-assistant.io/stable.json), [release](https://github.com/home-assistant/core/releases/tag/2026.12.1), [Core pyproject.toml](https://github.com/home-assistant/core/blob/2026.12.1/pyproject.toml), [Core .python-version](https://github.com/home-assistant/core/blob/2026.12.1/.python-version). De nieuwe baseline vereist eigen lock-, CI- en runtimebewijs; historische resultaten blijven revisiegebonden.
+
+Op 24 december 2026 bevestigen de [stablefeed](https://version.home-assistant.io/stable.json) en [release](https://github.com/home-assistant/core/releases/tag/2026.12.3) de kandidaat 2026.12.3. [Core](https://github.com/home-assistant/core/blob/2026.12.3/pyproject.toml) vereist nog steeds Python >=3.14.2 met [ontwikkelpin 3.14.10](https://github.com/home-assistant/core/blob/2026.12.3/.python-version). Zie de [beveiligingsblokkades](docs/DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
 
 ## 5. Python-programmeerstandaarden
 

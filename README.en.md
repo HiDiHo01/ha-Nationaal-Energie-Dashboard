@@ -8,7 +8,7 @@ Gain insight into energy data and make informed choices using historical, curren
 
 This project develops a custom integration for [Home Assistant](https://www.home-assistant.io/) using the [Nationaal Energie Dashboard (NED)](https://ned.nl/) API. The goal is to make Dutch energy data available to Home Assistant sensors, dashboards and automations.
 
-> **Development status:** phase 1 has partially started with the contract-independent package foundation. BL-003 remains open for contract-dependent functionality. The limited local alpha has been tested offline; no public installable release is available yet.
+> **Development status** Phase 1 has partially started. BL-003 remains open. The local alpha has been tested offline. Security audits block the owner test on Core 2026.12.3. No installable release is available.
 
 The main branch contains a limited local alpha since the merge of PR #39 (0.1.0a1): real credential validation, an independent UTC quarter-hour parser and five national power sensors. Use only the exact matching locally built wheel for the test installation; no HACS installation or public release. CO₂, forecast and the estimated renewable share remain reserved until their contract conditions are met. All four workflows passed on 93095c8; local wheel verification and functional owner testing remain required; BL-003 and the general phase gates remain open.
 
@@ -68,7 +68,9 @@ The intended API base URL is https://api.ned.nl/v1. Never disclose API keys in G
 
 For use outside Home Assistant, see the [standalone Python package guide](docs/user/en/ned-api.md): local wheel, offline import check and bounded example. No PyPI release. [Publication preparation](docs/PYPI_PUBLICATION.md) does not change the existing local installation or phase gates.
 
-**Minimum Home Assistant Core version: 2026.12.1.** Development always targets the latest officially stable Core release; the baseline is checked before every development task. The latest stable release is also the minimum for each new integration release. Older releases and prereleases need not be supported. The current baseline is a development target, not a tested runtime compatibility claim.
+**The proposed minimum Home Assistant Core version is 2026.12.3.** We check the latest official stable version before each development task and at delivery. That version is the minimum for a new release.
+
+**Security as of 24 December 2026** Core redirects JSON processing to meteorjson. The required orjson 3.13.0 and Pillow 13.0.0 distributions have outstanding security advisories. Wait for the audits to pass before installing. See the [technical diagnosis](docs/DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
 
 Home Assistant Marketplace is the intended distribution channel. GPL-3.0-only, an OSI-approved license, has been chosen to meet the [HACS license check](https://www.hacs.xyz/docs/publish/include/#check-license). GitHub license detection is confirmed; actual catalog admission still requires verification. The runtime distribution strategy has been validated using a synthetic wheel; full production installation remains pending. Local testing will take place during development. There is no installable release yet. Officially offered versions may be used in Home Assistant subject to the usage terms.
 
