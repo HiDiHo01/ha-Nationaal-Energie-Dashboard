@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Nationaal Energie Dashboard</title>
+  <path fill="#102D46" d="M56 0H200Q256 0 256 56V200Q256 256 200 256H56Q0 256 0 200V56Q0 0 56 0Z"/>
+  <path fill="#FFBF53" d="M100 77A32 32 0 1 1 36 77A32 32 0 1 1 100 77Z"/>
+  <path fill="#2A99D5" d="M36 164L75 136V208H44Q36 208 36 200Z"/>
+  <path fill="#2FBDCE" d="M85 129L106 114L124 128V208H85Z"/>
+  <path fill="#3AD7BC" d="M134 136L152 150L173 121V208H134Z"/>
+  <path fill="#80ECC7" d="M183 107L220 56V200Q220 208 212 208H183Z"/>
+</svg>

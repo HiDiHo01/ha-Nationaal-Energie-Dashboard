@@ -4,7 +4,8 @@
 
 ### Nederlands
 
-- Core, pytest-homeassistant en HACS bijgewerkt naar 2026.12.3. De afzonderlijke lockworkflow levert een controleerbare uv.lock. CI verifieert de native meteorjson-binding. De audits blokkeren vrijgave vanwege orjson en Pillow.
+- Core, pytest-homeassistant en het HACS-minimum bijgewerkt naar 2026.12.3. De afzonderlijke lockworkflow levert een controleerbare uv.lock. CI verifieert de native meteorjson-binding. De audits blokkeren vrijgave vanwege orjson en Pillow.
+- De integratie heeft een eigen pictogram in twee resoluties en staat in de categorie Energie.
 
 - Twine 7.0.0 in de afzonderlijke release-toolchain; exacte geïnstalleerde toolversies gecontroleerd tegen de canonieke directe pins en backendmetadata, met regressietests. Hash-lock en publicatiepoorten behouden; geen runtimewijziging of upload.
 
@@ -68,6 +69,7 @@
 ### English
 
 - Updated Core, pytest-homeassistant and HACS metadata to 2026.12.3. A separate workflow generates uv.lock for review. CI verifies the native meteorjson binding. The orjson and Pillow audits block clearance.
+- The integration includes an original icon in two resolutions and declares the Energy category.
 
 - Twine 7.0.0 in the separate release toolchain; verify exact installed tool versions against canonical direct pins and backend metadata, with regression tests. Retain the hash lock and publication gates; no runtime change or upload.
 

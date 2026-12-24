@@ -976,6 +976,8 @@ Bij ontwikkeltaken worden relevante [repositoryskills](../.agents/skills/README.
 
 **24 december 2026.** PR #75 koppelt de Core- en testpluginpins en het HACS-minimum aan stable 2026.12.3. De [afzonderlijke workflow](../.github/workflows/core-lock.yaml) genereert de lockkandidaat voor review. De [meldingen over orjson en Pillow](DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026) blokkeren acceptatie. Verdere Core-afhankelijke ontwikkeling en de alpha-eigenaarstest wachten op geslaagde controles. Zie BL-001/015/017.
 
+[Validatie op a15187c](DEVELOPMENT.md#validatie-van-de-kandidaat) bevestigt de offline tests, native wheelinstallatie, JSON-binding en minimale Core-procesproeven. De energiecategorie en het eigen pictogram volgen uit de HACS-controle. Ze veranderen de fase- en releasepoorten niet.
+
 Dependabot controleert GitHub Actions en uv-dependencies dagelijks volgens AGENTS.md §13.3. Core en pytest-homeassistant worden uitsluitend gezamenlijk met de releasebaseline bijgewerkt. Controleer de lockfile en CI voor iedere update. Ruleset 28008175 beschermt main. De Dependabot-auto-mergeworkflow past de beperkingen van AGENTS.md §13.3 toe; echte botmergevalidatie blijft open (BL-017). Externe pre-commit-hooks worden dagelijks bijgewerkt via Dependabot; de standalone API-library volgt zodra haar manifest bestaat.
 
 ### 20.1 GitHub Actions
