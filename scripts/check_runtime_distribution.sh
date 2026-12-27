@@ -50,7 +50,9 @@ sha256sum "$wheel"
 # Build the actual package before switching the installer to offline mode.
 cmp LICENSE packages/ned-api/LICENSE
 api_version=$("$runtime" -I -c 'import tomllib; from pathlib import Path; project = tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]; assert project["name"] == "ned-api"; print(project["version"])')
-uv build --wheel --no-sources --out-dir "$work/wheelhouse" packages/ned-api
+# Prime a private build cache before the startup audit; the later launcher must use it offline.
+export UV_CACHE_DIR="$work/alpha-build-cache"
+env -u UV_NO_CACHE uv build --wheel --no-sources --out-dir "$work/wheelhouse" packages/ned-api
 api_wheel="$work/wheelhouse/ned_api-${api_version}-py3-none-any.whl"
 test -f "$api_wheel"
 sha256sum "$api_wheel"
@@ -224,8 +226,10 @@ fi
 cd "$root"
 commit=$(git rev-parse HEAD)
 alpha_config="$work/alpha-config"
-# Preparation may build with the pinned backend; package installation is offline.
-env -u UV_NO_INDEX -u UV_OFFLINE -u UV_NO_CACHE -u UV_FIND_LINKS \
+# Build isolation uses only the cache primed before the audit. Allow cached index
+# metadata, but never network access; missing cache entries fail closed. Runtime
+# installation in the launcher still uses no-index, no-cache and no-deps.
+env -u UV_NO_INDEX -u UV_NO_CACHE -u UV_FIND_LINKS UV_OFFLINE=1 \
     bash scripts/run_local_alpha.sh prepare "$launch_runtime" "$alpha_config" "$commit"
 printf 'logger:\n  default: info\nhttp:\n  server_host: 127.0.0.1\n  server_port: 8124\n' > "$alpha_config/configuration.yaml"
 # Tampering with the tracked integration copy must fail before Core starts.

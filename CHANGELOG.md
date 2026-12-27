@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- Reviewherstel PR #75: de launcherprepare na de startomgevingsaudit gebruikt uitsluitend een vooraf gevulde private uv-buildcache in offline modus. De audit blijft fataal; de dubbele documentdatum en ontbrekende NL/EN-alphalinks zijn gecorrigeerd. Nieuwe CI vereist.
+
 - Core, pytest-homeassistant en het HACS-minimum bijgewerkt naar 2026.12.3. De afzonderlijke lockworkflow levert een controleerbare uv.lock. CI verifieert de native meteorjson-binding. De audits blokkeren vrijgave vanwege orjson en Pillow.
 - De integratie heeft een eigen pictogram in twee resoluties en staat in de categorie Energie.
 
@@ -67,6 +69,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- PR #75 review remediation: launcher preparation after the startup audit uses only a pre-populated private uv build cache in offline mode. The audit remains fatal; corrected duplicate document dates and missing NL/EN alpha links. New CI evidence required.
 
 - Updated Core, pytest-homeassistant and HACS metadata to 2026.12.3. A separate workflow generates uv.lock for review. CI verifies the native meteorjson binding. The orjson and Pillow audits block clearance.
 - The integration includes an original icon in two resolutions and declares the Energy category.

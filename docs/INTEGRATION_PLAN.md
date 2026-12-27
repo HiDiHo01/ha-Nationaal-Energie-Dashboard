@@ -2,8 +2,8 @@
 
 | Eigenschap | Waarde |
 | --- | --- |
-| Documentdatum | 24 december 2026 |
-| Documentdatum | 9 december 2026 |
+| Ontwerpversie | 1.0.0 |
+| Documentdatum | 28 december 2026 |
 | Status | Ontwerp met gedeeltelijk geïmplementeerde API-basis en gemergde lokale alpha uit PR #39; aanvullende contractbevestiging 9 december; volledige faseacceptatie open |
 | Repository | [HiDiHo01/ha-Nationaal-Energie-Dashboard](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard) |
 | Doelarchitectuur | Home Assistant Custom Integration |
