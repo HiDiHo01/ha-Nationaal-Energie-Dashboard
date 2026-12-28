@@ -86,3 +86,5 @@ PR #34: [eerste Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Da
 ```
 
 Gebruik voor toekomstige echte lokale sockettests een expliciete fixturedependency, beperk de connectiehost tot het noodzakelijke loopbackadres en behoud de standaardblokkade voor alle overige tests. Geen globale --force-enable-socket, geen uitschakeling van de HA-plugin en geen skip van de wire-tests. Claim geslaagde reparatie pas na beide CI-uitvoeringen.
+
+Bij securityrelevante wijzigingen en releasekandidaten: volg de [commitgebonden securityreview](../../../docs/SECURITY_REVIEW.md), controleer CodeQL Python/Actions en de volledige bestaande audits. Review bevindingen tegen de actuele bron, registreer ontbrekende afzonderlijke Codex Security Review eerlijk en behoud de acceptatiepoort. Geen extra kosten of suppressies.

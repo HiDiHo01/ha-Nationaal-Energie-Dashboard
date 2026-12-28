@@ -11,12 +11,15 @@ permissions:
 env:
   UV_PYTHON_DOWNLOADS: never
   PYTHONPATH: packages/ned-api/src
+  # A release gate needs repository-wide results, not only changed PR lines.
+  CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
+  CODEQL_ACTION_OVERLAY_ANALYSIS: 'false'
 
 jobs:
   baseline:
     name: Home Assistant production baseline
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -151,3 +154,36 @@ jobs:
       - name: Audit hash-locked release tools
         if: ${{ !cancelled() && steps.lock.outcome == 'success' }}
         run: uv run --no-sync pip-audit --require-hashes -r tools/pypi-validation/requirements.txt
+      - name: Initialize CodeQL Python and Actions
+        id: codeql_init
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: python, actions
+          tools: linked
+          queries: security-extended
+          trap-caching: false
+          dependency-caching: false
+          config: |
+            paths-ignore:
+              - .venv
+      - name: Analyze CodeQL Python and Actions
+        id: codeql_analyze
+        if: ${{ !cancelled() && steps.codeql_init.outcome == 'success' }}
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          output: ${{ runner.temp }}/ned-codeql-results
+          upload: never
+          upload-database: false
+          wait-for-processing: false
+      - name: Enforce zero CodeQL results
+        if: ${{ !cancelled() }}
+        env:
+          ANALYSIS_OUTCOME: ${{ steps.codeql_analyze.outcome }}
+        shell: bash
+        run: |
+          if [[ "$ANALYSIS_OUTCOME" != success ]]; then
+            echo '::error::CodeQL analysis missing or failed.'
+            exit 2
+          fi
+          python -I scripts/check_codeql_sarif.py "$RUNNER_TEMP/ned-codeql-results"
