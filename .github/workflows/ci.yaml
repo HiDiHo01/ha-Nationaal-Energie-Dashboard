@@ -11,6 +11,9 @@ permissions:
 env:
   UV_PYTHON_DOWNLOADS: never
   PYTHONPATH: packages/ned-api/src
+  # A release gate needs repository-wide results, not only changed PR lines.
+  CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
+  CODEQL_ACTION_OVERLAY_ANALYSIS: 'false'
 
 jobs:
   baseline:

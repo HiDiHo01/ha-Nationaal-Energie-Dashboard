@@ -1,6 +1,7 @@
 """Offline regression tests for the fail-closed CodeQL gate."""
 
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,7 +36,8 @@ class CodeqlSarifTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Create an isolated report directory with two clean fixtures."""
-        self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.directory)
         self.write_report("python.sarif", _report("py"))
         self.write_report("actions.sarif", _report("actions"))
 
