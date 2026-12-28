@@ -63,3 +63,5 @@ Bij een localhostdiagnose na auditweigering: vul de tijdelijke private buildcach
 ## Abonnements-onafhankelijke securityreview
 
 Volg de [securityreviewprocedure](../../../docs/SECURITY_REVIEW.md). Houd CodeQL Python/Actions in de bestaande vereiste baselinejob, pin de Action op geverifieerde SHA, gebruik de gekoppelde CLI en security-extended. Analyseer ook na auditfout, behoud de fatale status en vereis beide valide lege SARIF-rapporten. Geen raw uploads, suppressies, write-rechten of betaalde review. Valideer de parser via offline regressies en beide taalextracties in echte CI; geen geslaagde claim zonder bewijs.
+
+Bij een SARIF-contractafwijking: controleer de exacte fout, gepinde Action-bron en native joblog vóór wijziging. Op b6d5fe5 bevestigt de daadwerkelijke CLI-merge dat de Action beide rapporten herkent als driver.name=CodeQL; de historische drivernaam uit de algemene CLI-documentatie faalt. Vereis de actuele exacte identiteit plus GitHub-publisher; behoud taalspecifieke metadata, nul resultaten en alle overige controles. Zie [native CI-bewijs](../../../docs/DEVELOPMENT.md#volledige-scan-en-sarif-identiteit--pr-76). Nieuwe CI blijft verplicht.

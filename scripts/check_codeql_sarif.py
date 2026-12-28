@@ -33,7 +33,8 @@ def _validate_tool(tool: object, language: str) -> None:
     driver = tool.get("driver")
     if (
         not isinstance(driver, dict)
-        or driver.get("name") != "CodeQL command-line toolchain"
+        or driver.get("name") != "CodeQL"
+        or driver.get("organization") != "GitHub"
     ):
         raise SarifError("Unexpected analysis tool.")
     extensions = tool.get("extensions", [])

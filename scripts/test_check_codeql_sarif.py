@@ -11,7 +11,12 @@ from scripts.check_codeql_sarif import check_reports, main
 
 
 def _report(
-    language: str, *, results: object = None, successful: bool = True
+    language: str,
+    *,
+    results: object = None,
+    successful: bool = True,
+    tool_name: object = "CodeQL",
+    organization: object = "GitHub",
 ) -> dict[str, object]:
     """Build a synthetic, language-specific CodeQL report."""
     return {
@@ -20,7 +25,8 @@ def _report(
             {
                 "tool": {
                     "driver": {
-                        "name": "CodeQL command-line toolchain",
+                        "name": tool_name,
+                        "organization": organization,
                         "rules": [{"id": f"{language}/synthetic-rule"}],
                     },
                 },
@@ -64,6 +70,23 @@ class CodeqlSarifTests(unittest.TestCase):
         self.write_report("python.sarif", _report("actions"))
         with self.assertRaises(ValueError):
             check_reports(self.directory)
+
+    def test_unexpected_tool_identity(self) -> None:
+        """Reject legacy or foreign tool identities and incorrect publishers."""
+        for tool_name, organization in (
+            ("CodeQL command-line toolchain", "GitHub"),
+            ("Other tool", "GitHub"),
+            ("CodeQL", "Other organization"),
+            (None, "GitHub"),
+            ("CodeQL", None),
+        ):
+            with self.subTest(tool_name=tool_name, organization=organization):
+                self.write_report(
+                    "actions.sarif",
+                    _report("actions", tool_name=tool_name, organization=organization),
+                )
+                with self.assertRaisesRegex(ValueError, "Unexpected analysis tool"):
+                    check_reports(self.directory)
 
     def test_invalid_envelope(self) -> None:
         """Reject invalid versions, absent runs and malformed results."""
