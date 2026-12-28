@@ -4,7 +4,7 @@
 
 ### Nederlands
 
-- Abonnements-onafhankelijke securityreview: CodeQL Python en GitHub Actions security-extended met fail-closed SARIF-poort toegevoegd aan Baseline CI; inhoudelijke commitgebonden beoordeling verplicht, afzonderlijke Codex Security Review indien kosteloos beschikbaar. Bestaande audits en vrijgavepoorten ongewijzigd; native validatie vereist.
+- Abonnements-onafhankelijke securityreview: CodeQL Python en GitHub Actions security-extended met fail-closed SARIF-poort toegevoegd aan Baseline CI; inhoudelijke commitgebonden beoordeling verplicht, afzonderlijke Codex Security Review indien kosteloos beschikbaar. Bestaande audits en vrijgavepoorten ongewijzigd; native CodeQL/SARIF-validatie op dee4ae7 geslaagd, distributieaudits blijven geblokkeerd.
 
 - Reviewherstel PR #75: de launcherprepare na de startomgevingsaudit gebruikt uitsluitend een vooraf gevulde private uv-buildcache in offline modus. De audit blijft fataal; de dubbele documentdatum en ontbrekende NL/EN-alphalinks zijn gecorrigeerd. Nieuwe CI vereist.
 
@@ -72,7 +72,7 @@
 
 ### English
 
-- Subscription-independent security review: added CodeQL Python and GitHub Actions security-extended with a fail-closed SARIF gate to Baseline CI; commit-specific review required, separate Codex Security Review when available without extra cost. Existing audits and release gates unchanged; native validation required.
+- Subscription-independent security review: added CodeQL Python and GitHub Actions security-extended with a fail-closed SARIF gate to Baseline CI; commit-specific review required, separate Codex Security Review when available without extra cost. Existing audits and release gates unchanged; native CodeQL/SARIF validation on dee4ae7 passed, distribution audits remain blocked.
 
 - PR #75 review remediation: launcher preparation after the startup audit uses only a pre-populated private uv build cache in offline mode. The audit remains fatal; corrected duplicate document dates and missing NL/EN alpha links. New CI evidence required.
 
