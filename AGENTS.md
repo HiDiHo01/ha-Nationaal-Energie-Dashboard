@@ -191,6 +191,7 @@ Volg hoofdstukken 9–11, 14, 16 en 18 van het integratieplan en actuele Home As
 - Bewaar secrets volgens het native config-entrymechanisme; claim geen automatische encryptie op schijf.
 - Diagnostics tonen uitsluitend relevante geredigeerde status, versies, datasetkeuze, dekking, updateleeftijd, recordaantallen en limiterstatus; voer hiervoor geen extra API-call uit.
 - Gebruik passende loglevels en voorkom logspam bij terugkerende fouten.
+- Volg de [securityreviewprocedure](docs/SECURITY_REVIEW.md). Baseline CI vereist CodeQL Python en GitHub Actions met security-extended en een fail-closed SARIF-poort: beide analyses moeten slagen en nul gerapporteerde resultaten hebben. Geen severityfilter, suppressies, audituitzondering of betaalde dienst. Verifieer de exacte kandidaat en alle toepasselijke bestaande audits; een ontbrekende analyse blokkeert acceptatie. Codex Security Review is aanvullend indien kosteloos beschikbaar binnen het bestaande mandaat; anders is de gedocumenteerde inhoudelijke securityreview verplicht. Geen claim van technische gelijkwaardigheid of onafhankelijke review zonder bewijs.
 
 ## 11. Tests en kwaliteitscontroles
 

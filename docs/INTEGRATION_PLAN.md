@@ -864,6 +864,8 @@ Actueel → tijdelijk verouderd → unavailable bij verstreken geldigheid; autom
 
 HTTPS en certificaatvalidatie verplicht. Geen API-key in URL, logging, diagnostiek of GitHub. Verbied onveilige redirects, begrens timeout, responsegrootte en pagina's, valideer invoer en scan dependencies. Gebruik het reguliere config-entrymechanisme; beweer niet dat secrets automatisch versleuteld op schijf zijn.
 
+De [securityreviewprocedure](SECURITY_REVIEW.md) voegt CodeQL Python en GitHub Actions security-extended toe aan de verplichte Baseline CI en legt commitgebonden risicobeoordeling vast. Codex Security Review is aanvullend wanneer kosteloos beschikbaar; bij afwezigheid blijft de inhoudelijke procedure verplicht. Geen verlaging van bestaande acceptatiecriteria. Native validatie van de nieuwe controle is nog vereist.
+
 ### 17.1 Logging
 
 Gebruik lazy formatting, geen f-strings in loggingcalls:
