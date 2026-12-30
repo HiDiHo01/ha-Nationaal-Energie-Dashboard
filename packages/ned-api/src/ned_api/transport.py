@@ -142,7 +142,7 @@ class NedTransport:
             if name.lower() != "accept-encoding"
         }
         request_headers[hdrs.ACCEPT_ENCODING] = "identity"
-        failure: NedApiError
+        failure: NedApiError | None = None
         try:
             async with self._session.get(
                 url,
@@ -189,4 +189,6 @@ class NedTransport:
         except ClientError:
             failure = NedConnectionError("HTTP request failed at the transport layer.")
         # Raise outside the handler so raw URLs/headers in exceptions are not chained.
+        if failure is None:
+            raise NedConnectionError("HTTP request ended without a response.")
         raise failure

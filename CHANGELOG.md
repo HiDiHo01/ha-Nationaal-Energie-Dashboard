@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- HTTPS-transport: expliciete getypeerde verbindingsfout wanneer een contextmanager zonder respons eindigt; behoud van geschoonde exceptions en annulering. Geen wijziging aan TLS, requestbudget of fasepoorten.
+
 - Twine 7.0.0 in de afzonderlijke release-toolchain; exacte geïnstalleerde toolversies gecontroleerd tegen de canonieke directe pins en backendmetadata, met regressietests. Hash-lock en publicatiepoorten behouden; geen runtimewijziging of upload.
 
 - Verplichte ontwikkelregel: altijd ontwikkelen voor de nieuwste officieel stabiele Home Assistant Core-release, met baselinecontrole vóór iedere ontwikkeltaak en oplevering, gecontroleerde gekoppelde upgrades en behoud van alle kwaliteits- en publicatiepoorten.
@@ -64,6 +66,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- HTTPS transport: explicit typed connection error when a context manager exits without a response; retain sanitized exceptions and cancellation. No change to TLS, request budgets or phase gates.
 
 - Twine 7.0.0 in the separate release toolchain; verify exact installed tool versions against canonical direct pins and backend metadata, with regression tests. Retain the hash lock and publication gates; no runtime change or upload.
 

@@ -86,3 +86,9 @@ PR #34: [eerste Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Da
 ```
 
 Gebruik voor toekomstige echte lokale sockettests een expliciete fixturedependency, beperk de connectiehost tot het noodzakelijke loopbackadres en behoud de standaardblokkade voor alle overige tests. Geen globale --force-enable-socket, geen uitschakeling van de HA-plugin en geen skip van de wire-tests. Claim geslaagde reparatie pas na beide CI-uitvoeringen.
+
+## Pylint E0601 en geschoonde transportfouten
+
+[PR #78 Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/52704906972/job/163112913818) (30 december 2026, Pylint 4.2.1) meldt E0601 bij een `raise failure` na een `async with` en exceptionhandlers. Een contextmanager kan een uitzondering onderdrukken; initialiseer een optionele getypeerde fout vóór de try en behandel de expliciete geen-responsroute met een geschoonde verbindingsfout. Behoud het raisen buiten de except-handler zodat ruwe headers/URLs niet in de exceptionketen komen. Test normale responses, de bestaande timeout/payload/client-errorvertalingen, cancellation en een synthetische contextmanager die de fout onderdrukt. Dit is geen bewijs dat aiohttp normaal fouten onderdrukt. Gebruik geen lintonderdrukking, wijzig geen dependency-audits en behoud coveragepoorten.
+
+Lokale bevestiging (Python 3.14.10, aiohttp 3.14.5, Pylint 4.2.1/astroid 4.4.2): de nieuwe synthetische regressie faalt op de oude bron met `UnboundLocalError`; na herstel slagen alle 155 zelfstandige API-tests (280 statements en 80 branches, 100%) en Pylint 10/10. Dit bewijst uitsluitend de zelfstandige transportcorrectie; de integratiebaseline en dependency-audit blijven afzonderlijke poorten.

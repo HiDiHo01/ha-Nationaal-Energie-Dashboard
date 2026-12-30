@@ -198,6 +198,23 @@ async def test_sanitized_transport_errors(
 
 
 @pytest.mark.asyncio
+async def test_suppressed_response_error_fails_closed(
+    exchange: tuple[MagicMock, MagicMock],
+) -> None:
+    """Handle a context manager that suppresses a response error without a result."""
+    session, response = exchange
+    response.content.iter_chunked.side_effect = ClientPayloadError("synthetic detail")
+    session.get.return_value.__aexit__.return_value = True
+    transport = NedTransport(session, "https://example.invalid")
+    with pytest.raises(NedConnectionError, match="ended without a response") as caught:
+        await transport.async_get("/resource")
+    assert caught.value.__context__ is None
+    assert caught.value.__cause__ is None
+    session.get.return_value.__aexit__.assert_awaited_once()
+    session.close.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_stream_cancellation(exchange: tuple[MagicMock, MagicMock]) -> None:
     """Propagate cancellation and leave response and session ownership intact."""
     session, response = exchange
