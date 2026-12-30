@@ -3,13 +3,13 @@
 | Eigenschap | Waarde |
 | --- | --- |
 | Ontwerpversie | 1.0.0 |
-| Documentdatum | 28 december 2026 |
+| Documentdatum | 30 december 2026 |
 | Status | Ontwerp met gedeeltelijk geïmplementeerde API-basis en gemergde lokale alpha uit PR #39; aanvullende contractbevestiging 9 december; volledige faseacceptatie open |
 | Repository | [HiDiHo01/ha-Nationaal-Energie-Dashboard](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard) |
 | Doelarchitectuur | Home Assistant Custom Integration |
 | Kwaliteitsdoel | Platinum |
 | Python | Volgt nieuwste stable Core; momenteel 3.14 (minimum 3.14.2, ontwikkelpin 3.14.10) |
-| Minimale Home Assistant Core-versie | 2026.12.3 (stable op 24 december 2026, acceptatie geblokkeerd) |
+| Minimale Home Assistant Core-versie | 2026.12.4 (stable op 30 december 2026, acceptatie geblokkeerd) |
 | Distributie | Home Assistant Marketplace (algemene catalogus) |
 
 > Dit document is de canonieke technische routekaart. Onderscheid ontwerp, leveranciersbevestiging, openbare documentatie, begrensde live-observaties, synthetische tests en gemergede implementatie. De toepasselijke AGENTS.md en AI_POLICY.md zijn leidend. De onderstaande momentopname verruimt geen bestaande fasepoort, lokale proefscope of toestemming.
@@ -26,7 +26,7 @@
 | [PR #46](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/pull/46) op fcd3fa5 (vóór deze planwijziging) | Schriftelijke NED-bevestiging en documentatieonderzoek; [Baseline CI](https://github.com/HiDiHo01/ha-Nationaal-Energie-Dashboard/actions/runs/47262823909), Python-next en Pages geslaagd | Gemerged op 4 december 2026 (72aa3e6); bewijs niet extrapoleren naar nieuwe commits |
 | BL-003 | Aanvullende contractbevestiging 9 december: fractie, CO₂-formule, tijdzones/DST, halfopen intervallen, actualisatie en quota; resterende vragen open | Volg toepasselijke contract- en fasepoorten |
 
-De historische alpha-baseline van PR #39/#56 was Core 2026.11.3 / Python 3.14.10. PR #62 gebruikte Core 2026.12.1. PR #75 koppelt Core en pytest-homeassistant 2026.12.3 aan Python 3.14.10. Gebruik voor een lokale proef altijd de Core- en Python-pins uit hacs.json en .python-version van de exact beoordeelde commit met geslaagde CI; bewijs van een oudere alpha geldt niet voor de nieuwe kandidaat. Geen nieuwe releasepin of vrijgave van een live eigenaarstest. Controleer vóór iedere ontwikkeltaak en opnieuw vóór oplevering de actuele stable volgens §1.2/1.3. De [officiële HA-referenties voor data-updates](https://contributors.home-assistant.io/core/integrations/fetching-data/), [config entries](https://contributors.home-assistant.io/core/integrations/config-entries/), [sensoren](https://contributors.home-assistant.io/core/entities/sensor/) en [Quality Scale](https://contributors.home-assistant.io/core/quality-scale/) zijn op 4 december geraadpleegd; valideer bij concrete wijzigingen ook de gepinde Core-tag.
+De historische alpha-baseline van PR #39/#56 was Core 2026.11.3 / Python 3.14.10. PR #62 gebruikte Core 2026.12.1. PR #75 koppelt nu Core en pytest-homeassistant 2026.12.4 aan Python 3.14.10. Gebruik voor een lokale proef altijd de Core- en Python-pins uit hacs.json en .python-version van de exact beoordeelde commit met geslaagde CI; bewijs van een oudere alpha geldt niet voor de nieuwe kandidaat. Geen nieuwe releasepin of vrijgave van een live eigenaarstest. Controleer vóór iedere ontwikkeltaak en opnieuw vóór oplevering de actuele stable volgens §1.2/1.3. De [officiële HA-referenties voor data-updates](https://contributors.home-assistant.io/core/integrations/fetching-data/), [config entries](https://contributors.home-assistant.io/core/integrations/config-entries/), [sensoren](https://contributors.home-assistant.io/core/entities/sensor/) en [Quality Scale](https://contributors.home-assistant.io/core/quality-scale/) zijn op 4 december geraadpleegd; valideer bij concrete wijzigingen ook de gepinde Core-tag.
 
 ### 0.2 Architectuur en gegevensstroom
 
@@ -975,6 +975,8 @@ Bij ontwikkeltaken worden relevante [repositoryskills](../.agents/skills/README.
 ## 20. CI/CD en kwaliteitscontroles
 
 **24 december 2026.** PR #75 koppelt de Core- en testpluginpins en het HACS-minimum aan stable 2026.12.3. De [afzonderlijke workflow](../.github/workflows/core-lock.yaml) genereert de lockkandidaat voor review. De [meldingen over orjson en Pillow](DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026) blokkeren acceptatie. Verdere Core-afhankelijke ontwikkeling en de alpha-eigenaarstest wachten op geslaagde controles. Zie BL-001/015/017.
+
+**30 december 2026.** PR #75 actualiseert de kandidaat naar Core 2026.12.4, de overeenkomende testplugin, het HACS-minimum en de gecontroleerde lock. Zie [lockreview](DEVELOPMENT.md#kandidaat-core-2026124--30-december-2026). De beleids-, audit- en fasepoorten zijn ongewijzigd.
 
 [Validatie op a15187c](DEVELOPMENT.md#validatie-van-de-kandidaat) bevestigt de offline tests, native wheelinstallatie, JSON-binding en minimale Core-procesproeven. De energiecategorie en het eigen pictogram volgen uit de HACS-controle. Ze veranderen de fase- en releasepoorten niet.
 

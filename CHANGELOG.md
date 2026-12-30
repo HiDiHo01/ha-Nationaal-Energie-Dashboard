@@ -4,6 +4,8 @@
 
 ### Nederlands
 
+- Core-kandidaat, gekoppelde testplugin en HACS-minimum bijgewerkt naar 2026.12.4, met gecontroleerde lock en testpluginvereiste habluetooth 7.2.1. Veiligheids- en acceptatiepoorten blijven geblokkeerd.
+
 - Reviewherstel PR #75: de launcherprepare na de startomgevingsaudit gebruikt uitsluitend een vooraf gevulde private uv-buildcache in offline modus. De audit blijft fataal; de dubbele documentdatum en ontbrekende NL/EN-alphalinks zijn gecorrigeerd. Nieuwe CI vereist.
 
 - Core, pytest-homeassistant en het HACS-minimum bijgewerkt naar 2026.12.3. De afzonderlijke lockworkflow levert een controleerbare uv.lock. CI verifieert de native meteorjson-binding. De audits blokkeren vrijgave vanwege orjson en Pillow.
@@ -69,6 +71,8 @@
 - Nog geen installeerbare productie-integratie of publieke release.
 
 ### English
+
+- Updated candidate Core, matching test plugin and HACS minimum to 2026.12.4, with reviewed lock and plugin-required habluetooth 7.2.1. Security and acceptance gates remain blocked.
 
 - PR #75 review remediation: launcher preparation after the startup audit uses only a pre-populated private uv build cache in offline mode. The audit remains fatal; corrected duplicate document dates and missing NL/EN alpha links. New CI evidence required.
 

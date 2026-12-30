@@ -8,7 +8,7 @@ Krijg inzicht en maak bewuste keuzes met historische, actuele en voorspellende e
 
 Dit project ontwikkelt een custom integratie voor [Home Assistant](https://www.home-assistant.io/) op basis van de API van het [Nationaal Energie Dashboard (NED)](https://ned.nl/). Het doel is Nederlandse energiedata beschikbaar te maken voor sensoren, dashboards en automatiseringen in Home Assistant.
 
-> **Ontwikkelstatus** Fase 1 is gedeeltelijk gestart. BL-003 staat nog open. De lokale alpha is offline getest. De beveiligingsaudits blokkeren de eigenaarstest op Core 2026.12.3. Er is geen installeerbare release.
+> **Ontwikkelstatus** Fase 1 is gedeeltelijk gestart. BL-003 staat nog open. De lokale alpha is offline getest. De beveiligingsaudits blokkeren de eigenaarstest op Core 2026.12.4. Er is geen installeerbare release.
 
 De hoofdbranch bevat sinds de merge van PR #39 een beperkte lokale alpha (0.1.0a1): echte sleutelvalidatie, een zelfstandige UTC-kwartierparser en vijf nationale vermogenssensoren. Alleen de lokale, exact bijbehorende wheel is toegestaan voor de proefinstallatie; geen HACS-installatie of publieke release. CO₂, forecast en het geschatte hernieuwbare aandeel blijven gereserveerd totdat de contractvoorwaarden zijn vervuld. Alle vier workflows op 93095c8 zijn geslaagd; lokale wheelverificatie en functionele eigenaarstest blijven vereist; BL-003 en algemene fasepoorten blijven open.
 
@@ -68,7 +68,7 @@ Het beoogde API-basisadres is `https://api.ned.nl/v1`. Deel API-sleutels nooit v
 
 Gebruik buiten Home Assistant de [zelfstandige Python-packagehandleiding](docs/user/nl/ned-api.md): lokale wheel, offline importcontrole en begrensd voorbeeld. Geen PyPI-release. De [publicatievoorbereiding](docs/PYPI_PUBLICATION.md) wijzigt de bestaande lokale installatie of fasepoorten niet.
 
-**Kandidaat voor de minimale Home Assistant Core-versie is 2026.12.3.** We controleren de nieuwste officiële stable voor iedere ontwikkeltaak en bij oplevering. Die versie is het minimum voor een nieuwe release.
+**Kandidaat voor de minimale Home Assistant Core-versie is 2026.12.4.** We controleren de nieuwste officiële stable voor iedere ontwikkeltaak en bij oplevering. Die versie is het minimum voor een nieuwe release.
 
 **Beveiliging op 24 december 2026** Core leidt JSON-verwerking om naar meteorjson. De verplichte distributies orjson 3.13.0 en Pillow 13.0.0 hebben openstaande beveiligingsmeldingen. Wacht met installeren tot de audits slagen. Zie de [technische diagnose](docs/DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
 

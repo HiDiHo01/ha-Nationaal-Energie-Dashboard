@@ -1,8 +1,8 @@
 # Lokale alpha-test 0.1.0a1
 
-**Geblokkeerd op 24 december 2026.** Voer de eigenaarstest pas uit na volledige acceptatie van Core 2026.12.3. De audits melden kwetsbaarheden in orjson en Pillow. Zie de [technische diagnose](../../DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
+**Geblokkeerd op 30 december 2026.** Voer de eigenaarstest pas uit na volledige acceptatie van Core 2026.12.4. De audits melden kwetsbaarheden in orjson en Pillow. Zie de [technische diagnose](../../DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
 
-Uitsluitend een afzonderlijke Home Assistant Core-testomgeving. PR #75 gebruikt Core 2026.12.3 en Python 3.14.10. PR #62 gebruikte Core 2026.12.1 en PR #39/#56 gebruikte Core 2026.11.3. Gebruik altijd de exacte versies uit hacs.json en .python-version van de beoordeelde commit. Een oudere geslaagde proef bewijst geen compatibiliteit met een nieuwere baseline. Geen installatie via HACS, HA OS/Supervised of een publieke package-index. Wacht op alle verplichte controles op exact de geteste commit en de afhandeling van [PR #39-review](../../PR39_REVIEW.md). Geen publieke release.
+Uitsluitend een afzonderlijke Home Assistant Core-testomgeving. PR #75 gebruikt Core 2026.12.4 en Python 3.14.10. PR #62 gebruikte Core 2026.12.1 en PR #39/#56 gebruikte Core 2026.11.3. Gebruik altijd de exacte versies uit hacs.json en .python-version van de beoordeelde commit. Een oudere geslaagde proef bewijst geen compatibiliteit met een nieuwere baseline. Geen installatie via HACS, HA OS/Supervised of een publieke package-index. Wacht op alle verplichte controles op exact de geteste commit en de afhandeling van [PR #39-review](../../PR39_REVIEW.md). Geen publieke release.
 
 ## Gecontroleerde voorbereiding en start
 

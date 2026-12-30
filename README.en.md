@@ -8,7 +8,7 @@ Gain insight into energy data and make informed choices using historical, curren
 
 This project develops a custom integration for [Home Assistant](https://www.home-assistant.io/) using the [Nationaal Energie Dashboard (NED)](https://ned.nl/) API. The goal is to make Dutch energy data available to Home Assistant sensors, dashboards and automations.
 
-> **Development status** Phase 1 has partially started. BL-003 remains open. The local alpha has been tested offline. Security audits block the owner test on Core 2026.12.3. No installable release is available.
+> **Development status** Phase 1 has partially started. BL-003 remains open. The local alpha has been tested offline. Security audits block the owner test on Core 2026.12.4. No installable release is available.
 
 The main branch contains a limited local alpha since the merge of PR #39 (0.1.0a1): real credential validation, an independent UTC quarter-hour parser and five national power sensors. Use only the exact matching locally built wheel for the test installation; no HACS installation or public release. CO₂, forecast and the estimated renewable share remain reserved until their contract conditions are met. All four workflows passed on 93095c8; local wheel verification and functional owner testing remain required; BL-003 and the general phase gates remain open.
 
@@ -68,7 +68,7 @@ The intended API base URL is https://api.ned.nl/v1. Never disclose API keys in G
 
 For use outside Home Assistant, see the [standalone Python package guide](docs/user/en/ned-api.md): local wheel, offline import check and bounded example. No PyPI release. [Publication preparation](docs/PYPI_PUBLICATION.md) does not change the existing local installation or phase gates.
 
-**The proposed minimum Home Assistant Core version is 2026.12.3.** We check the latest official stable version before each development task and at delivery. That version is the minimum for a new release.
+**The proposed minimum Home Assistant Core version is 2026.12.4.** We check the latest official stable version before each development task and at delivery. That version is the minimum for a new release.
 
 **Security as of 24 December 2026** Core redirects JSON processing to meteorjson. The required orjson 3.13.0 and Pillow 13.0.0 distributions have outstanding security advisories. Wait for the audits to pass before installing. See the [technical diagnosis](docs/DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
 

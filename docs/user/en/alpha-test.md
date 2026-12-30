@@ -1,8 +1,8 @@
 # Local alpha test 0.1.0a1
 
-**Blocked on 24 December 2026.** Wait for full acceptance of Core 2026.12.3 before performing the owner test. The audits report vulnerabilities in orjson and Pillow. See the [technical diagnosis](../../DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
+**Blocked on 30 December 2026.** Wait for full acceptance of Core 2026.12.4 before performing the owner test. The audits report vulnerabilities in orjson and Pillow. See the [technical diagnosis](../../DEVELOPMENT.md#securityblokkade-core-2026123--22-december-2026).
 
-Use only a separate Home Assistant Core test environment. PR #75 uses Core 2026.12.3 and Python 3.14.10. PR #62 used Core 2026.12.1 and PR #39/#56 used Core 2026.11.3. Always use the exact versions from hacs.json and .python-version at the reviewed commit. A successful older test does not establish compatibility with a newer baseline. No HACS, HA OS/Supervised or public package index installation. Wait for all required checks on the exact tested commit and the [PR #39 review](../../PR39_REVIEW.md) to be addressed. No public release.
+Use only a separate Home Assistant Core test environment. PR #75 uses Core 2026.12.4 and Python 3.14.10. PR #62 used Core 2026.12.1 and PR #39/#56 used Core 2026.11.3. Always use the exact versions from hacs.json and .python-version at the reviewed commit. A successful older test does not establish compatibility with a newer baseline. No HACS, HA OS/Supervised or public package index installation. Wait for all required checks on the exact tested commit and the [PR #39 review](../../PR39_REVIEW.md) to be addressed. No public release.
 
 ## Controlled preparation and launch
 
