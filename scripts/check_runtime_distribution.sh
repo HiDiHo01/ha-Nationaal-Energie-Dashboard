@@ -12,6 +12,7 @@ python_bin="$(command -v python)"
 "$python_bin" -I -c 'import sys; from pathlib import Path; assert ".".join(map(str, sys.version_info[:3])) == Path(".python-version").read_text().strip()'
 UV_PROJECT_ENVIRONMENT="$work/venv" uv sync --locked --python "$python_bin" --project "$root"
 runtime="$work/venv/bin/python"
+"$runtime" -I "$root/scripts/check_core_json.py"
 mkdir -p "$work/project/src/ned_api_runtime_probe" "$work/wheelhouse" "$work/config/custom_components"
 cp -R "$root/custom_components/nationaal_energie_dashboard" "$work/config/custom_components/"
 find "$work/config/custom_components" -type d -name __pycache__ -prune -exec rm -rf {} +
@@ -49,7 +50,9 @@ sha256sum "$wheel"
 # Build the actual package before switching the installer to offline mode.
 cmp LICENSE packages/ned-api/LICENSE
 api_version=$("$runtime" -I -c 'import tomllib; from pathlib import Path; project = tomllib.loads(Path("packages/ned-api/pyproject.toml").read_text())["project"]; assert project["name"] == "ned-api"; print(project["version"])')
-uv build --wheel --no-sources --out-dir "$work/wheelhouse" packages/ned-api
+# Prime a private build cache before the startup audit; the later launcher must use it offline.
+export UV_CACHE_DIR="$work/alpha-build-cache"
+env -u UV_NO_CACHE uv build --wheel --no-sources --out-dir "$work/wheelhouse" packages/ned-api
 api_wheel="$work/wheelhouse/ned_api-${api_version}-py3-none-any.whl"
 test -f "$api_wheel"
 sha256sum "$api_wheel"
@@ -208,7 +211,14 @@ uv pip check --python "$launch_runtime"
 # Audit the actual startup environment before the locally built NED wheel is installed.
 # The audit tool itself remains in the unchanged locked development environment.
 launch_site=$("$launch_runtime" -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
-"$runtime" -I -m pip_audit --path "$launch_site"
+# Keep the audit exit status fatal while collecting the independent, offline
+# localhost diagnostics. Never launch if the import redirect itself is missing.
+audit_status=0
+"$runtime" -I -m pip_audit --path "$launch_site" || audit_status=$?
+if (( audit_status != 0 )); then
+    echo "Startup dependency audit failed ($audit_status). Baseline remains blocked." >&2
+fi
+"$launch_runtime" -I "$root/scripts/check_core_json.py"
 
 # R39-11: exercise the actual launcher with no configured NED entry or credential.
 # Keep the localhost configuration minimal; Core's mandatory frontend is installed.
@@ -216,8 +226,10 @@ launch_site=$("$launch_runtime" -I -c 'import sysconfig; print(sysconfig.get_pat
 cd "$root"
 commit=$(git rev-parse HEAD)
 alpha_config="$work/alpha-config"
-# Preparation may build with the pinned backend; package installation is offline.
-env -u UV_NO_INDEX -u UV_OFFLINE -u UV_NO_CACHE -u UV_FIND_LINKS \
+# Build isolation uses only the cache primed before the audit. Allow cached index
+# metadata, but never network access; missing cache entries fail closed. Runtime
+# installation in the launcher still uses no-index, no-cache and no-deps.
+env -u UV_NO_INDEX -u UV_NO_CACHE -u UV_FIND_LINKS UV_OFFLINE=1 \
     bash scripts/run_local_alpha.sh prepare "$launch_runtime" "$alpha_config" "$commit"
 printf 'logger:\n  default: info\nhttp:\n  server_host: 127.0.0.1\n  server_port: 8124\n' > "$alpha_config/configuration.yaml"
 # Tampering with the tracked integration copy must fail before Core starts.
@@ -287,3 +299,4 @@ for cycle in 1 2; do
     alpha_pid=""
 done
 echo "Local alpha prepare/start/stop/restart passed with mandatory Core frontend and minimal localhost configuration; no NED entry."
+exit "$audit_status"

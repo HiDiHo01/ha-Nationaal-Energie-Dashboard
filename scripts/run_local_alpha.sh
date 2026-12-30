@@ -24,6 +24,7 @@ export UV_PYTHON_DOWNLOADS=never
 core_version=$("$runtime" -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["homeassistant"])' "$work/hacs.json")
 python_version=$(cat "$work/.python-version")
 "$runtime" -I -c 'import sys; from importlib.metadata import version; assert sys.prefix != sys.base_prefix; assert ".".join(map(str,sys.version_info[:3])) == sys.argv[1]; assert version("homeassistant") == sys.argv[2]' "$python_version" "$core_version"
+"$runtime" -I "$root/scripts/check_core_json.py"
 runtime_prefix=$("$runtime" -I -c 'import sys; from pathlib import Path; print(Path(sys.prefix).resolve())')
 manifest="$work/custom_components/nationaal_energie_dashboard/manifest.json"
 api_version=$("$runtime" -I -c 'import json,sys; m=json.load(open(sys.argv[1])); assert m["requirements"] == ["ned-api=="+m["version"]]; print(m["version"])' "$manifest")

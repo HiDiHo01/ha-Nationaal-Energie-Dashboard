@@ -8,7 +8,7 @@ Deze map bevat projectgebonden, herbruikbare Agent Skills. Elke skill heeft een 
 | [ned-api-contract](ned-api-contract/SKILL.md) | Verify NED API specifications, datasets, authentication, response parsing, pagination, retry limits and standalone client changes. |
 | [energy-data-semantics](energy-data-semantics/SKILL.md) | Validate energy, power, CO2, forecast, interval aggregation, statistics and DST semantics for NED datasets. |
 | [ha-quality-verification](ha-quality-verification/SKILL.md) | Verify Python and Home Assistant code changes with Ruff, Pylint, strict mypy, pytest, coverage, security and Quality Scale evidence. |
-| [ci-workflow-maintenance](ci-workflow-maintenance/SKILL.md) | Design, repair and maintain GitHub Actions, lockfiles, dependency audits and forward compatibility workflows. |
+| [ci-workflow-maintenance](ci-workflow-maintenance/SKILL.md) | Maintain GitHub Actions, review Core lock candidates, verify runtime redirects and audit all installed distributions. |
 | [marketplace-readiness](marketplace-readiness/SKILL.md) | Review Home Assistant Marketplace admission, HACS and Hassfest, metadata, branding, package installation and release preparation. |
 | [project-knowledge-maintenance](project-knowledge-maintenance/SKILL.md) | Select, create and improve repository skills, home-assistant.md and project guidance using verified evidence from development tasks. |
 
